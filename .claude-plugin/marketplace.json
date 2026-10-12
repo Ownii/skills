@@ -1,0 +1,12 @@
+{
+  "name": "ownii",
+  "owner": { "name": "Ownii" },
+  "description": "Skills von Ownii zum Teilen mit Freunden",
+  "plugins": [
+    {
+      "name": "ownii-skills",
+      "source": "./plugins/ownii-skills",
+      "description": "Gesammelte Skills zum Teilen mit Freunden"
+    }
+  ]
+}
