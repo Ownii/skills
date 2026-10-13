@@ -37,3 +37,4 @@ Danach `version` in `plugins/ownii-skills/.claude-plugin/plugin.json` hochzähle
 
 - `tldr` – Zusammenfassung der letzten Antwort oder eines Themas. Übernommen aus [itsdevcoffee/devcoffee-agent-skills](https://github.com/itsdevcoffee/devcoffee-agent-skills) (MIT).
 - `vibe-feature` – Vibe Coding mit Spec-, Design- und Test-Gates. Benötigt das Plugin [superpowers](https://github.com/obra/superpowers).
+- `check-ticket-done` – Prüft, ob ein Ticket fertig ist: Akzeptanzkriterien gegen den Code, Build/Tests, Testabdeckung nur in Projekten mit gepflegter Testsuite. Benötigt das Plugin [superpowers](https://github.com/obra/superpowers).
