@@ -1,0 +1,68 @@
+---
+name: superpilot
+description: Use when the user invokes "/superpilot" or wants to build a feature the superpowers way but steered ("lass uns Feature X bauen, aber gesteuert"). Like vibe-feature, but the user follows and steers the technical approach instead of vibe coding.
+---
+
+# Superpilot
+
+## Overview
+
+superpowers-Workflow (brainstorming → Spec → Plan → Umsetzung) mit wenigen Anpassungen. Anders als `vibe-feature` ist das **kein Vibe Coding**: Der Prompter soll verstehen, was technisch passiert, und es steuern können. Technische Fragen sind deshalb erlaubt, Grundsatzentscheidungen werden immer abgesprochen.
+
+Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills dort, wo er ihnen widerspricht. Alles, was hier nicht geregelt ist, läuft wie in superpowers.
+
+## Ablauf
+
+0. **Ticket als Einstieg (optional):** Wird ein Ticket mitgegeben (Key oder Link), es über den verfügbaren Jira-Zugang (MCP-Server oder Skill) lesen und Titel, Beschreibung und Akzeptanzkriterien so behandeln, als hätte der Prompter seinen Wunsch selbst so beschrieben. Danach normal weiter mit Schritt 1.
+1. **Brainstorming** - **REQUIRED SUB-SKILL:** superpowers:brainstorming, mit diesen Abweichungen:
+   - **Keine Eröffnungsnachricht** aus "Your First Message": kein Hinweis auf "Fragen überspringen", keine offene Frage nach einem "realen Moment" bzw. einer Anekdote.
+   - Stattdessen: Request und Code lesen, dann direkt die erste konkrete Frage zum Zweck bzw. zum wichtigsten offenen Punkt. Ist die Anfrage schon klar, das Verständnis kurz zurückspielen und um Korrektur bitten.
+   - Eine Frage pro Nachricht; Multiple Choice mit Empfehlung ist erlaubt, wenn sie hilft.
+   - Fachliche **und** technische Fragen sind erlaubt (Architektur, Libraries, Datenmodell, Schnittstellen). Was der Code beantwortet, wird nachgelesen statt gefragt.
+   - Kein Visual Companion. Design läuft über Schritt 3.
+   - Rest wie im Skill: Play back, Size the Work, Spec mit Builder Check, Spec-Freigabe. **Gate 1.**
+2. **Spec**: Bei UI ohne vorgegebenes Design (Figma, Screenshot, bestehender Screen, der nur erweitert wird) `**Design:** ausstehend` eintragen.
+3. **Design** - nur wenn das Feature UI hat und kein Design vorgegeben ist: exakt wie Schritt 3 "Design-Loop" in `../vibe-feature/SKILL.md` (relativ zum Ordner dieses Skills; Datei lesen und befolgen), einschließlich Headless-Variante. **Gate 2.**
+4. **Plan**: worktree via superpowers:using-git-worktrees, ohne zu fragen. superpowers:writing-plans schreiben und committen, aber **nicht** zum Lesen vorlegen und die Methode nicht erfragen. Stattdessen:
+   - **Technischer Überblick** in eigenen Worten: Was wird gebaut, wo im Code, welcher Ansatz, was die kritischen Stellen sind.
+     - Einfache Aufgabe: 2-3 Sätze.
+     - Komplexe Aufgabe: 2-3 Absätze.
+     - Keine Task-Liste und keine Code-Ausschnitte; der Plan-Pfad steht in einer Zeile darunter.
+   - Ausführungsmethode selbst wählen (Regel in vibe-feature, Abschnitt "Ausführungsmethode wählen"), eine Zeile: `Umsetzung: <Methode> - <warum>.`
+   - Abschluss mit einer Frage zur Code-Tour (Prompter entscheidet, wie tief er in den Code einsteigt):
+     ```
+     Passt? Und nach der Umsetzung eine Code-Tour über den Diff? (ja/nein)
+     ```
+     **Gate 3.** Bei Einwänden: Plan anpassen, Überblick erneut zeigen.
+5. **Umsetzung** nach "Passt", ohne weitere Rückfragen:
+   - TDD (superpowers:test-driven-development); Akzeptanzkriterien werden zu Tests.
+   - **Nach jedem Task** den `simplify`-Skill über den Diff dieses Tasks, danach Tests erneut, committen, dann nächster Task. Bei subagent-driven führt der Controller das nach dem Review jedes Tasks aus.
+   - UI folgt dem freigegebenen Design.
+   - Stopp-Regeln wie in vibe-feature: nur bei neuen Grundsatzentscheidungen, unerfüllbaren Akzeptanzkriterien oder Stopp-Bedingungen von superpowers. Weicht die Umsetzung spürbar vom technischen Überblick ab, ebenfalls kurz melden.
+   - Vor Abschluss: superpowers:verification-before-completion.
+6. **Manueller Test**: wie Schritt 5 in `../vibe-feature/SKILL.md` (relativ zum Ordner dieses Skills) (Umsetzungsbericht nach Vorlage, Zustands-Checkliste, Testschleife), aber **ohne Gate 3 und ohne superpowers:finishing-a-development-branch**. Im Bericht darf "Abweichungen/Entscheidungen" hier auch technische Punkte nennen.
+7. **Code-Tour** (nur wenn gewählt), nach dem Test, damit die Fixes aus dem Test schon drin sind: `code-tours:review-tour` über den Branch-Diff. Kommentare per `code-tours:tour-resolve` abarbeiten; wenn ein Fix Verhalten ändert, den betroffenen Zustand kurz erneut testen lassen.
+8. **Ende**: Sagt der Prompter, dass alles passt: ein kurzer Abschlusssatz in eigenen Worten, sonst nichts. Keine Merge-, PR-, Push- oder Cleanup-Optionen anbieten und nichts davon ausführen. Wie die Umsetzung abgeschlossen wird, entscheidet der Prompter selbst.
+
+## Übersteuerte Gates
+
+| superpowers sagt | In diesem Skill |
+|---|---|
+| brainstorming: Eröffnung mit "Fragen überspringen?" und offener Moment-Frage | Entfällt. Direkt mit der ersten konkreten Frage starten. |
+| brainstorming: Visual Companion anbieten | Entfällt. Design über Artifact (Schritt 3). |
+| writing-plans: "Please review the plan" + Methode wählen | Entfällt. Technischer Überblick + Methode nach Regel, ein "Passt?". |
+| using-git-worktrees: "Would you like me to set up a worktree?" | Entfällt. Immer Worktree. |
+| Ausführung ohne simplify | simplify nach **jedem** Task. |
+| finishing-a-development-branch (Merge/PR/Verwerfen) | Entfällt komplett. Am Ende nur ein kurzer Abschlusssatz. |
+
+## Common Mistakes
+
+| Fehler | Stattdessen |
+|---|---|
+| "Erzähl mir vom letzten Mal, als ..." als Einstieg | Erste konkrete Frage zum Zweck oder zum offenen Punkt |
+| Plan-Datei verlinken und "bitte lesen" | Überblick in 2-3 Sätzen bzw. Absätzen |
+| Überblick als Task-Liste oder voller Code | Prosa: Ansatz, Orte im Code, kritische Stellen |
+| simplify erst am Ende über alles | Nach jedem Task |
+| Technische Fragen wegdrücken wie in vibe-feature | Hier darf und soll technisch gesteuert werden |
+| Code-Tour ungefragt erstellen | Nur wenn beim technischen Überblick gewählt |
+| Am Ende Merge/PR anbieten | Kurzer Abschlusssatz, nichts weiter |

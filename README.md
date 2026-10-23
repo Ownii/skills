@@ -37,4 +37,23 @@ Danach `version` in `plugins/ownii-skills/.claude-plugin/plugin.json` hochzähle
 
 - `tldr` – Zusammenfassung der letzten Antwort oder eines Themas. Übernommen aus [itsdevcoffee/devcoffee-agent-skills](https://github.com/itsdevcoffee/devcoffee-agent-skills) (MIT).
 - `vibe-feature` – Vibe Coding mit Spec-, Design- und Test-Gates. Benötigt das Plugin [superpowers](https://github.com/obra/superpowers).
+- `superpilot` – Feature-Entwicklung mit superpowers, aber mit weniger Rückfragen und mehr technischer Steuerung als `vibe-feature`. Details unten.
 - `check-ticket-done` – Prüft, ob ein Ticket fertig ist: Akzeptanzkriterien gegen den Code, Build/Tests, Testabdeckung nur in Projekten mit gepflegter Testsuite. Benötigt das Plugin [superpowers](https://github.com/obra/superpowers).
+
+## superpilot
+
+Eine Abwandlung des superpowers-Workflows (Brainstorming → Spec → Plan → Umsetzung). Anders als bei `vibe-feature` verstehst du, was technisch passiert, und steuerst es selbst. Gegenüber dem originalen superpowers ändert sich:
+
+| superpowers | superpilot |
+|---|---|
+| Brainstorming startet mit „Fragen überspringen?“ und einer offenen Frage nach einem konkreten Erlebnis | Direkt die erste konkrete Frage; fachliche und technische Fragen sind erlaubt |
+| Visual Companion im Browser | UI-Design wird bei Bedarf (wenn keins vorgegeben ist) interaktiv über ein Claude-Design-Artifact erarbeitet (wie in `vibe-feature`) |
+| Plan zum Lesen vorlegen, Ausführungsmethode wählen lassen | Plan wird nur committet. Claude erklärt den technischen Ansatz (2–3 Sätze, bei komplexen Aufgaben 2–3 Absätze), wählt die Methode selbst, du bestätigst einmal mit „Passt“ |
+| – | Beim „Passt“ entscheidest du, ob es nach der Umsetzung eine Code-Tour über den Diff gibt |
+| Worktree erst nach Rückfrage | Immer Worktree |
+| kein `simplify` | `simplify` nach jedem Task |
+| Nach der Umsetzung Merge/PR/Verwerfen anbieten | Manueller Test mit Testfall-Checkliste (wie in `vibe-feature`), dann die Code-Tour, danach Schluss. Merge/PR machst du selbst |
+
+Ein Jira-Ticket kann als Einstieg mitgegeben werden (`/superpilot ABC-123`); sein Inhalt zählt dann wie deine eigene Beschreibung.
+
+Benötigt die Plugins [superpowers](https://github.com/obra/superpowers) und Code-Tours (für die Code-Tour), außerdem `vibe-feature` aus diesem Plugin.
