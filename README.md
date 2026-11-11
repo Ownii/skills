@@ -47,7 +47,7 @@ Eine Abwandlung des superpowers-Workflows (Brainstorming → Spec → Plan → U
 | superpowers | superpilot |
 |---|---|
 | Brainstorming startet mit „Fragen überspringen?“ und einer offenen Frage nach einem konkreten Erlebnis | Direkt die erste konkrete Frage; fachliche und technische Fragen sind erlaubt |
-| Visual Companion im Browser | UI-Design wird bei Bedarf (wenn keins vorgegeben ist) interaktiv über ein Claude-Design-Artifact erarbeitet (wie in `vibe-feature`) |
+| Visual Companion im Browser | UI-Design wird bei Bedarf (wenn keins vorgegeben ist) interaktiv über ein Claude-Design-Artifact erarbeitet (wie in `vibe-feature`). Ohne Artifact (headless, z.B. Paseo) über den Visual Companion im Browser |
 | Plan zum Lesen vorlegen, Ausführungsmethode wählen lassen | Plan wird nur committet. Claude erklärt den technischen Ansatz (2–3 Sätze, bei komplexen Aufgaben 2–3 Absätze), wählt die Methode selbst, du bestätigst einmal mit „Passt“ |
 | – | Beim „Passt“ entscheidest du, ob es nach der Umsetzung eine Code-Tour über den Diff gibt |
 | Worktree erst nach Rückfrage | Immer Worktree, mit Ticket schon vor dem Brainstorming. Läuft die Session schon in einem Worktree, wird der genutzt; in Paseo-Sessions legt Paseo den Worktree an |
