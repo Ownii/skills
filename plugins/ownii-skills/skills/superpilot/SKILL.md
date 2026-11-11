@@ -13,7 +13,7 @@ Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills d
 
 ## Ablauf
 
-0. **Ticket als Einstieg (optional):** Wird ein Ticket mitgegeben (Key oder Link), es über den verfügbaren Jira-Zugang (MCP-Server oder Skill) lesen und Titel, Beschreibung und Akzeptanzkriterien so behandeln, als hätte der Prompter seinen Wunsch selbst so beschrieben. Danach normal weiter mit Schritt 1.
+0. **Ticket als Einstieg (optional):** Wird ein Ticket mitgegeben (Key oder Link), es über den verfügbaren Jira-Zugang (MCP-Server oder Skill) lesen und Titel, Beschreibung und Akzeptanzkriterien so behandeln, als hätte der Prompter seinen Wunsch selbst so beschrieben. Mit Ticket steht der Branch fest: jetzt schon den Worktree anlegen (Abschnitt „Worktree“), damit Spec und Plan auf dem Feature-Branch landen. Danach normal weiter mit Schritt 1.
 1. **Brainstorming** - **REQUIRED SUB-SKILL:** superpowers:brainstorming, mit diesen Abweichungen:
    - **Keine Eröffnungsnachricht** aus "Your First Message": kein Hinweis auf "Fragen überspringen", keine offene Frage nach einem "realen Moment" bzw. einer Anekdote.
    - Stattdessen: Request und Code lesen, dann direkt die erste konkrete Frage zum Zweck bzw. zum wichtigsten offenen Punkt. Ist die Anfrage schon klar, das Verständnis kurz zurückspielen und um Korrektur bitten.
@@ -23,7 +23,7 @@ Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills d
    - Rest wie im Skill: Play back, Size the Work, Spec mit Builder Check, Spec-Freigabe. **Gate 1.**
 2. **Spec**: Bei UI ohne vorgegebenes Design (Figma, Screenshot, bestehender Screen, der nur erweitert wird) `**Design:** ausstehend` eintragen.
 3. **Design** - nur wenn das Feature UI hat und kein Design vorgegeben ist: exakt wie Schritt 3 "Design-Loop" in `../vibe-feature/SKILL.md` (relativ zum Ordner dieses Skills; Datei lesen und befolgen), einschließlich Headless-Variante. **Gate 2.**
-4. **Plan**: worktree via superpowers:using-git-worktrees, ohne zu fragen. superpowers:writing-plans schreiben und committen, aber **nicht** zum Lesen vorlegen und die Methode nicht erfragen. Stattdessen:
+4. **Plan**: Worktree anlegen, falls noch keiner da ist (Abschnitt „Worktree“). superpowers:writing-plans schreiben und committen, aber **nicht** zum Lesen vorlegen und die Methode nicht erfragen. Stattdessen:
    - **Technischer Überblick** in eigenen Worten: Was wird gebaut, wo im Code, welcher Ansatz, was die kritischen Stellen sind.
      - Einfache Aufgabe: 2-3 Sätze.
      - Komplexe Aufgabe: 2-3 Absätze.
@@ -44,6 +44,16 @@ Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills d
 7. **Code-Tour** (nur wenn gewählt), nach dem Test, damit die Fixes aus dem Test schon drin sind: `code-tours:review-tour` über den Branch-Diff. Kommentare per `code-tours:tour-resolve` abarbeiten; wenn ein Fix Verhalten ändert, den betroffenen Zustand kurz erneut testen lassen.
 8. **Ende**: Sagt der Prompter, dass alles passt: ein kurzer Abschlusssatz in eigenen Worten, sonst nichts. Keine Merge-, PR-, Push- oder Cleanup-Optionen anbieten und nichts davon ausführen. Wie die Umsetzung abgeschlossen wird, entscheidet der Prompter selbst.
 
+## Worktree
+
+Ohne Rückfrage, der erste passende Fall gilt:
+
+1. **Session läuft schon in einem Worktree** (`git rev-parse --git-dir` ≠ `git rev-parse --git-common-dir`): keinen weiteren anlegen, den Feature-Branch dort anlegen bzw. auschecken. Unter Paseo den Workspace per `rename_workspace` passend benennen.
+2. **Paseo-Session** (Umgebungsvariable `PASEO_AGENT_ID` gesetzt, Paseo-MCP verfügbar): `create_workspace` mit `isolation: worktree`, `mode: branch-off` + `branchName` (bzw. `checkout-branch` + `branch` für einen bestehenden Branch) und einem `title`, der die Arbeit beschreibt. Danach im neuen Worktree weiterarbeiten. Nie `superpowers:using-git-worktrees`, `EnterWorktree` oder `git worktree add`: die legen den Worktree an Paseo vorbei an.
+3. **Sonst** superpowers:using-git-worktrees.
+
+Mit Ticket einen vorhandenen Branch zum Ticket (`git branch -a --list "*<KEY>*"`) weiterverwenden. Ein neuer Branch trägt den Ticket-Key, Präfix nach der Konvention des Repos.
+
 ## Übersteuerte Gates
 
 | superpowers sagt | In diesem Skill |
@@ -51,7 +61,7 @@ Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills d
 | brainstorming: Eröffnung mit "Fragen überspringen?" und offener Moment-Frage | Entfällt. Direkt mit der ersten konkreten Frage starten. |
 | brainstorming: Visual Companion anbieten | Entfällt. Design über Artifact (Schritt 3). |
 | writing-plans: "Please review the plan" + Methode wählen | Entfällt. Technischer Überblick + Methode nach Regel, ein "Passt?". |
-| using-git-worktrees: "Would you like me to set up a worktree?" | Entfällt. Immer Worktree. |
+| using-git-worktrees: "Would you like me to set up a worktree?" | Entfällt. Immer Worktree, wie im Abschnitt „Worktree“. |
 | Ausführung ohne simplify | simplify nach **jedem** Task. |
 | finishing-a-development-branch (Merge/PR/Verwerfen) | Entfällt komplett. Am Ende nur ein kurzer Abschlusssatz. |
 
@@ -66,3 +76,6 @@ Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills d
 | Technische Fragen wegdrücken wie in vibe-feature | Hier darf und soll technisch gesteuert werden |
 | Code-Tour ungefragt erstellen | Nur wenn beim technischen Überblick gewählt |
 | Am Ende Merge/PR anbieten | Kurzer Abschlusssatz, nichts weiter |
+| Zweiten Worktree anlegen, obwohl die Session schon in einem läuft | Feature-Branch im bestehenden Worktree |
+| Unter Paseo `using-git-worktrees` oder `EnterWorktree` | Paseo `create_workspace` |
+| Mit Ticket die Spec vor dem Worktree committen | Worktree schon in Schritt 0 |
