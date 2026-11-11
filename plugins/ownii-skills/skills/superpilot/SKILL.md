@@ -22,7 +22,9 @@ Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills d
    - Kein Visual Companion. Design läuft über Schritt 3.
    - Rest wie im Skill: Play back, Size the Work, Spec mit Builder Check, Spec-Freigabe. **Gate 1.**
 2. **Spec**: Gibt das Repo eine Doku-Konvention vor (CLAUDE.md/AGENTS.md, Vorlage, Ablageort), Spec und Plan danach ablegen statt unter `docs/superpowers/`. Bei UI ohne vorgegebenes Design (Figma, Screenshot, bestehender Screen, der nur erweitert wird) `**Design:** ausstehend` eintragen.
-3. **Design** - nur wenn das Feature UI hat und kein Design vorgegeben ist: exakt wie Schritt 3 "Design-Loop" in `../vibe-feature/SKILL.md` (relativ zum Ordner dieses Skills; Datei lesen und befolgen), einschließlich Headless-Variante. **Gate 2.**
+3. **Design** - nur wenn das Feature UI hat und kein Design vorgegeben ist: wie Schritt 3 "Design-Loop" in `../vibe-feature/SKILL.md` (relativ zum Ordner dieses Skills; Datei lesen und befolgen). **Gate 2.**
+   - Ohne `Artifact`-Tool (headless, z.B. Paseo) statt der dortigen Headless-Variante den Visual Companion aus superpowers:brainstorming nutzen (`visual-companion.md`): Mockups und Varianten im Browser, immer die vollständige URL mit `?key=` nennen, Auswahl aus den Events im `state_dir` lesen. Nur visuelle Fragen in den Browser, der Rest bleibt im Text.
+   - Nach Freigabe das gewählte Mockup als `<topic>-design.html` neben die Spec legen und unter `**Design:**` verlinken.
 4. **Plan**: Worktree anlegen, falls noch keiner da ist (Abschnitt „Worktree“). superpowers:writing-plans schreiben und committen, aber **nicht** zum Lesen vorlegen und die Methode nicht erfragen. Stattdessen:
    - **Technischer Überblick** in eigenen Worten: Was wird gebaut, wo im Code, welcher Ansatz, was die kritischen Stellen sind.
      - Einfache Aufgabe: 2-3 Sätze.
@@ -59,7 +61,7 @@ Mit Ticket einen vorhandenen Branch zum Ticket (`git branch -a --list "*<KEY>*"`
 | superpowers sagt | In diesem Skill |
 |---|---|
 | brainstorming: Eröffnung mit "Fragen überspringen?" und offener Moment-Frage | Entfällt. Direkt mit der ersten konkreten Frage starten. |
-| brainstorming: Visual Companion anbieten | Entfällt. Design über Artifact (Schritt 3). |
+| brainstorming: Visual Companion anbieten | Entfällt im Brainstorming. Design in Schritt 3 über Artifact, ohne Artifact-Tool über den Visual Companion. |
 | writing-plans: "Please review the plan" + Methode wählen | Entfällt. Technischer Überblick + Methode nach Regel, ein "Passt?". |
 | using-git-worktrees: "Would you like me to set up a worktree?" | Entfällt. Immer Worktree, wie im Abschnitt „Worktree“. |
 | brainstorming/writing-plans: Ablage unter `docs/superpowers/` | Doku-Konvention des Repos, falls es eine gibt. |
