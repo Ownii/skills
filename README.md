@@ -51,6 +51,7 @@ Eine Abwandlung des superpowers-Workflows (Brainstorming → Spec → Plan → U
 | Plan zum Lesen vorlegen, Ausführungsmethode wählen lassen | Plan wird nur committet. Claude erklärt den technischen Ansatz (2–3 Sätze, bei komplexen Aufgaben 2–3 Absätze), wählt die Methode selbst, du bestätigst einmal mit „Passt“ |
 | – | Beim „Passt“ entscheidest du, ob es nach der Umsetzung eine Code-Tour über den Diff gibt |
 | Worktree erst nach Rückfrage | Immer Worktree, mit Ticket schon vor dem Brainstorming. Läuft die Session schon in einem Worktree, wird der genutzt; in Paseo-Sessions legt Paseo den Worktree an |
+| Spec und Plan unter `docs/superpowers/` | Gibt das Repo eine Doku-Konvention vor, gilt die |
 | kein `simplify` | `simplify` nach jedem Task |
 | Nach der Umsetzung Merge/PR/Verwerfen anbieten | Manueller Test mit Testfall-Checkliste (wie in `vibe-feature`), dann die Code-Tour, danach Schluss. Merge/PR machst du selbst |
 

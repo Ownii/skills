@@ -21,7 +21,7 @@ Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills d
    - Fachliche **und** technische Fragen sind erlaubt (Architektur, Libraries, Datenmodell, Schnittstellen). Was der Code beantwortet, wird nachgelesen statt gefragt.
    - Kein Visual Companion. Design läuft über Schritt 3.
    - Rest wie im Skill: Play back, Size the Work, Spec mit Builder Check, Spec-Freigabe. **Gate 1.**
-2. **Spec**: Bei UI ohne vorgegebenes Design (Figma, Screenshot, bestehender Screen, der nur erweitert wird) `**Design:** ausstehend` eintragen.
+2. **Spec**: Gibt das Repo eine Doku-Konvention vor (CLAUDE.md/AGENTS.md, Vorlage, Ablageort), Spec und Plan danach ablegen statt unter `docs/superpowers/`. Bei UI ohne vorgegebenes Design (Figma, Screenshot, bestehender Screen, der nur erweitert wird) `**Design:** ausstehend` eintragen.
 3. **Design** - nur wenn das Feature UI hat und kein Design vorgegeben ist: exakt wie Schritt 3 "Design-Loop" in `../vibe-feature/SKILL.md` (relativ zum Ordner dieses Skills; Datei lesen und befolgen), einschließlich Headless-Variante. **Gate 2.**
 4. **Plan**: Worktree anlegen, falls noch keiner da ist (Abschnitt „Worktree“). superpowers:writing-plans schreiben und committen, aber **nicht** zum Lesen vorlegen und die Methode nicht erfragen. Stattdessen:
    - **Technischer Überblick** in eigenen Worten: Was wird gebaut, wo im Code, welcher Ansatz, was die kritischen Stellen sind.
@@ -62,6 +62,7 @@ Mit Ticket einen vorhandenen Branch zum Ticket (`git branch -a --list "*<KEY>*"`
 | brainstorming: Visual Companion anbieten | Entfällt. Design über Artifact (Schritt 3). |
 | writing-plans: "Please review the plan" + Methode wählen | Entfällt. Technischer Überblick + Methode nach Regel, ein "Passt?". |
 | using-git-worktrees: "Would you like me to set up a worktree?" | Entfällt. Immer Worktree, wie im Abschnitt „Worktree“. |
+| brainstorming/writing-plans: Ablage unter `docs/superpowers/` | Doku-Konvention des Repos, falls es eine gibt. |
 | Ausführung ohne simplify | simplify nach **jedem** Task. |
 | finishing-a-development-branch (Merge/PR/Verwerfen) | Entfällt komplett. Am Ende nur ein kurzer Abschlusssatz. |
 
