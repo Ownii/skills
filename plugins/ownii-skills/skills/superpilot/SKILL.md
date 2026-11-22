@@ -25,11 +25,11 @@ Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills d
 2. **Spec**: Gibt das Repo eine Doku-Konvention vor (CLAUDE.md/AGENTS.md, Vorlage, Ablageort), Spec und Plan danach ablegen statt unter `docs/superpowers/`. Bei UI ohne vorgegebenes Design (Figma, Screenshot, bestehender Screen, der nur erweitert wird) `**Design:** ausstehend` eintragen.
 3. **Design** - nur wenn das Feature UI hat und kein Design vorgegeben ist. **Gate 2.**
    - **Werkzeug wählen**, beim ersten Design der Session; die Wahl gilt für den Rest der Session:
-     - Claude Design ist verfügbar, wenn das `Artifact`-Tool da ist und `Artifact` mit `action: "quickstart"`, `intent: "design"` einen Design-Typ liefert.
+     - Claude Design ist verfügbar, wenn das `Artifact`-Tool von Claude Code da ist (die Artifacts von Antigravity zählen nicht) und `Artifact` mit `action: "quickstart"`, `intent: "design"` einen Design-Typ liefert.
      - Claude Design verfügbar: eine Frage, Multiple Choice mit Empfehlung. Claude Design = teilbarer Link, Kommentare im Artifact, Design-System. Visual Companion = lokal im Browser, Varianten nebeneinander zum Anklicken. Empfohlen wird Claude Design, wenn der Quickstart ein eigenes Design-System des Projekts listet (nicht nur das Default), sonst der Visual Companion.
-     - Claude Design nicht verfügbar (kein `Artifact`-Tool, z.B. headless unter Paseo, oder kein Design-Typ): Visual Companion, ohne Frage.
+     - Claude Design nicht verfügbar (kein `Artifact`-Tool, z.B. headless unter Paseo oder in Antigravity, oder kein Design-Typ): Visual Companion, ohne Frage.
    - **Claude Design:** wie Schritt 3 "Design-Loop" in `../vibe-feature/SKILL.md` (relativ zum Ordner dieses Skills; Datei lesen und befolgen).
-   - **Visual Companion** aus superpowers:brainstorming (`visual-companion.md`), statt der Headless-Variante in vibe-feature: Mockups und Varianten im Browser, immer die vollständige URL mit `?key=` nennen, Auswahl aus den Events im `state_dir` lesen. Nur visuelle Fragen in den Browser, der Rest bleibt im Text.
+   - **Visual Companion** nach `visual-companion.md` im Ordner des Skills superpowers:brainstorming (die Skripte liegen dort unter `scripts/`; ist der Ordner nicht bekannt, nach `**/brainstorming/visual-companion.md` suchen), statt der Headless-Variante in vibe-feature: Mockups und Varianten im Browser, immer die vollständige URL mit `?key=` nennen, Auswahl aus den Events im `state_dir` lesen. Nur visuelle Fragen in den Browser, der Rest bleibt im Text.
    - Nach Freigabe das gewählte Mockup als `<topic>-design.html` neben die Spec legen und unter `**Design:**` verlinken.
 4. **Plan**: superpowers:writing-plans schreiben und committen, aber **nicht** zum Lesen vorlegen und die Methode nicht erfragen. Stattdessen:
    - **Technischer Überblick** in eigenen Worten: Was wird gebaut, wo im Code, welcher Ansatz, was die kritischen Stellen sind.
