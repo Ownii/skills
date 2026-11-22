@@ -20,6 +20,7 @@ Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills d
    - Eine Frage pro Nachricht; Multiple Choice mit Empfehlung ist erlaubt, wenn sie hilft.
    - Fachliche **und** technische Fragen sind erlaubt (Architektur, Libraries, Datenmodell, Schnittstellen). Was der Code beantwortet, wird nachgelesen statt gefragt.
    - Kein Visual Companion. Design läuft über Schritt 3.
+   - **Ohne Ticket** nach "Size the Work" und vor dem Schreiben der Spec den Worktree anlegen (Abschnitt „Worktree“), damit Spec, Design und Plan auf dem Feature-Branch landen.
    - Rest wie im Skill: Play back, Size the Work, Spec mit Builder Check, Spec-Freigabe. **Gate 1.**
 2. **Spec**: Gibt das Repo eine Doku-Konvention vor (CLAUDE.md/AGENTS.md, Vorlage, Ablageort), Spec und Plan danach ablegen statt unter `docs/superpowers/`. Bei UI ohne vorgegebenes Design (Figma, Screenshot, bestehender Screen, der nur erweitert wird) `**Design:** ausstehend` eintragen.
 3. **Design** - nur wenn das Feature UI hat und kein Design vorgegeben ist. **Gate 2.**
@@ -30,7 +31,7 @@ Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills d
    - **Claude Design:** wie Schritt 3 "Design-Loop" in `../vibe-feature/SKILL.md` (relativ zum Ordner dieses Skills; Datei lesen und befolgen).
    - **Visual Companion** aus superpowers:brainstorming (`visual-companion.md`), statt der Headless-Variante in vibe-feature: Mockups und Varianten im Browser, immer die vollständige URL mit `?key=` nennen, Auswahl aus den Events im `state_dir` lesen. Nur visuelle Fragen in den Browser, der Rest bleibt im Text.
    - Nach Freigabe das gewählte Mockup als `<topic>-design.html` neben die Spec legen und unter `**Design:**` verlinken.
-4. **Plan**: Worktree anlegen, falls noch keiner da ist (Abschnitt „Worktree“). superpowers:writing-plans schreiben und committen, aber **nicht** zum Lesen vorlegen und die Methode nicht erfragen. Stattdessen:
+4. **Plan**: superpowers:writing-plans schreiben und committen, aber **nicht** zum Lesen vorlegen und die Methode nicht erfragen. Stattdessen:
    - **Technischer Überblick** in eigenen Worten: Was wird gebaut, wo im Code, welcher Ansatz, was die kritischen Stellen sind.
      - Einfache Aufgabe: 2-3 Sätze.
      - Komplexe Aufgabe: 2-3 Absätze.
@@ -59,7 +60,7 @@ Ohne Rückfrage, der erste passende Fall gilt:
 2. **Paseo-Session** (Umgebungsvariable `PASEO_AGENT_ID` gesetzt, Paseo-MCP verfügbar): `create_workspace` mit `isolation: worktree`, `mode: branch-off` + `branchName` (bzw. `checkout-branch` + `branch` für einen bestehenden Branch) und einem `title`, der die Arbeit beschreibt. Danach im neuen Worktree weiterarbeiten. Nie `superpowers:using-git-worktrees`, `EnterWorktree` oder `git worktree add`: die legen den Worktree an Paseo vorbei an.
 3. **Sonst** superpowers:using-git-worktrees.
 
-Mit Ticket einen vorhandenen Branch zum Ticket (`git branch -a --list "*<KEY>*"`) weiterverwenden. Ein neuer Branch trägt den Ticket-Key, Präfix nach der Konvention des Repos.
+Mit Ticket einen vorhandenen Branch zum Ticket (`git branch -a --list "*<KEY>*"`) weiterverwenden. Ein neuer Branch trägt den Ticket-Key, ohne Ticket einen kurzen Slug zum Thema aus dem Brainstorming; Präfix nach der Konvention des Repos.
 
 ## Übersteuerte Gates
 
@@ -88,4 +89,4 @@ Mit Ticket einen vorhandenen Branch zum Ticket (`git branch -a --list "*<KEY>*"`
 | Am Ende Merge/PR anbieten | Kurzer Abschlusssatz, nichts weiter |
 | Zweiten Worktree anlegen, obwohl die Session schon in einem läuft | Feature-Branch im bestehenden Worktree |
 | Unter Paseo `using-git-worktrees` oder `EnterWorktree` | Paseo `create_workspace` |
-| Mit Ticket die Spec vor dem Worktree committen | Worktree schon in Schritt 0 |
+| Spec vor dem Worktree schreiben oder committen | Mit Ticket Worktree in Schritt 0, ohne Ticket nach "Size the Work" |
