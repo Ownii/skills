@@ -20,12 +20,18 @@ Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills d
    - Eine Frage pro Nachricht; Multiple Choice mit Empfehlung ist erlaubt, wenn sie hilft.
    - Fachliche **und** technische Fragen sind erlaubt (Architektur, Libraries, Datenmodell, Schnittstellen). Was der Code beantwortet, wird nachgelesen statt gefragt.
    - Kein Visual Companion. Design läuft über Schritt 3.
+   - **Ohne Ticket** nach "Size the Work" und vor dem Schreiben der Spec den Worktree anlegen (Abschnitt „Worktree“), damit Spec, Design und Plan auf dem Feature-Branch landen.
    - Rest wie im Skill: Play back, Size the Work, Spec mit Builder Check, Spec-Freigabe. **Gate 1.**
 2. **Spec**: Gibt das Repo eine Doku-Konvention vor (CLAUDE.md/AGENTS.md, Vorlage, Ablageort), Spec und Plan danach ablegen statt unter `docs/superpowers/`. Bei UI ohne vorgegebenes Design (Figma, Screenshot, bestehender Screen, der nur erweitert wird) `**Design:** ausstehend` eintragen.
-3. **Design** - nur wenn das Feature UI hat und kein Design vorgegeben ist: wie Schritt 3 "Design-Loop" in `../vibe-feature/SKILL.md` (relativ zum Ordner dieses Skills; Datei lesen und befolgen). **Gate 2.**
-   - Ohne `Artifact`-Tool (headless, z.B. Paseo) statt der dortigen Headless-Variante den Visual Companion aus superpowers:brainstorming nutzen (`visual-companion.md`): Mockups und Varianten im Browser, immer die vollständige URL mit `?key=` nennen, Auswahl aus den Events im `state_dir` lesen. Nur visuelle Fragen in den Browser, der Rest bleibt im Text.
+3. **Design** - nur wenn das Feature UI hat und kein Design vorgegeben ist. **Gate 2.**
+   - **Werkzeug wählen**, beim ersten Design der Session; die Wahl gilt für den Rest der Session:
+     - Claude Design ist verfügbar, wenn das `Artifact`-Tool von Claude Code da ist (die Artifacts von Antigravity zählen nicht) und `Artifact` mit `action: "quickstart"`, `intent: "design"` einen Design-Typ liefert.
+     - Claude Design verfügbar: eine Frage, Multiple Choice mit Empfehlung. Claude Design = teilbarer Link, Kommentare im Artifact, Design-System. Visual Companion = lokal im Browser, Varianten nebeneinander zum Anklicken. Empfohlen wird Claude Design, wenn der Quickstart ein eigenes Design-System des Projekts listet (nicht nur das Default), sonst der Visual Companion.
+     - Claude Design nicht verfügbar (kein `Artifact`-Tool, z.B. headless unter Paseo oder in Antigravity, oder kein Design-Typ): Visual Companion, ohne Frage.
+   - **Claude Design:** wie Schritt 3 "Design-Loop" in `../vibe-feature/SKILL.md` (relativ zum Ordner dieses Skills; Datei lesen und befolgen).
+   - **Visual Companion** nach `visual-companion.md` im Ordner des Skills superpowers:brainstorming (die Skripte liegen dort unter `scripts/`; ist der Ordner nicht bekannt, nach `**/brainstorming/visual-companion.md` suchen), statt der Headless-Variante in vibe-feature: Mockups und Varianten im Browser, immer die vollständige URL mit `?key=` nennen, Auswahl aus den Events im `state_dir` lesen. Nur visuelle Fragen in den Browser, der Rest bleibt im Text.
    - Nach Freigabe das gewählte Mockup als `<topic>-design.html` neben die Spec legen und unter `**Design:**` verlinken.
-4. **Plan**: Worktree anlegen, falls noch keiner da ist (Abschnitt „Worktree“). superpowers:writing-plans schreiben und committen, aber **nicht** zum Lesen vorlegen und die Methode nicht erfragen. Stattdessen:
+4. **Plan**: superpowers:writing-plans schreiben und committen, aber **nicht** zum Lesen vorlegen und die Methode nicht erfragen. Stattdessen:
    - **Technischer Überblick** in eigenen Worten: Was wird gebaut, wo im Code, welcher Ansatz, was die kritischen Stellen sind.
      - Einfache Aufgabe: 2-3 Sätze.
      - Komplexe Aufgabe: 2-3 Absätze.
@@ -54,14 +60,14 @@ Ohne Rückfrage, der erste passende Fall gilt:
 2. **Paseo-Session** (Umgebungsvariable `PASEO_AGENT_ID` gesetzt, Paseo-MCP verfügbar): `create_workspace` mit `isolation: worktree`, `mode: branch-off` + `branchName` (bzw. `checkout-branch` + `branch` für einen bestehenden Branch) und einem `title`, der die Arbeit beschreibt. Danach im neuen Worktree weiterarbeiten. Nie `superpowers:using-git-worktrees`, `EnterWorktree` oder `git worktree add`: die legen den Worktree an Paseo vorbei an.
 3. **Sonst** superpowers:using-git-worktrees.
 
-Mit Ticket einen vorhandenen Branch zum Ticket (`git branch -a --list "*<KEY>*"`) weiterverwenden. Ein neuer Branch trägt den Ticket-Key, Präfix nach der Konvention des Repos.
+Mit Ticket einen vorhandenen Branch zum Ticket (`git branch -a --list "*<KEY>*"`) weiterverwenden. Ein neuer Branch trägt den Ticket-Key, ohne Ticket einen kurzen Slug zum Thema aus dem Brainstorming; Präfix nach der Konvention des Repos.
 
 ## Übersteuerte Gates
 
 | superpowers sagt | In diesem Skill |
 |---|---|
 | brainstorming: Eröffnung mit "Fragen überspringen?" und offener Moment-Frage | Entfällt. Direkt mit der ersten konkreten Frage starten. |
-| brainstorming: Visual Companion anbieten | Entfällt im Brainstorming. Design in Schritt 3 über Artifact, ohne Artifact-Tool über den Visual Companion. |
+| brainstorming: Visual Companion anbieten | Entfällt im Brainstorming. In Schritt 3 einmal pro Session fragen: Claude Design oder Visual Companion; ohne Claude Design direkt Visual Companion. |
 | writing-plans: "Please review the plan" + Methode wählen | Entfällt. Technischer Überblick + Methode nach Regel, ein "Passt?". |
 | using-git-worktrees: "Would you like me to set up a worktree?" | Entfällt. Immer Worktree, wie im Abschnitt „Worktree“. |
 | brainstorming/writing-plans: Ablage unter `docs/superpowers/` | Doku-Konvention des Repos, falls es eine gibt. |
@@ -78,7 +84,9 @@ Mit Ticket einen vorhandenen Branch zum Ticket (`git branch -a --list "*<KEY>*"`
 | simplify erst am Ende über alles | Nach jedem Task |
 | Technische Fragen wegdrücken wie in vibe-feature | Hier darf und soll technisch gesteuert werden |
 | Code-Tour ungefragt erstellen | Nur wenn beim technischen Überblick gewählt |
+| Claude Design ungefragt nehmen, nur weil das `Artifact`-Tool da ist | Beim ersten Design der Session fragen |
+| Beim zweiten Design in derselben Session erneut fragen | Wahl vom ersten Design übernehmen |
 | Am Ende Merge/PR anbieten | Kurzer Abschlusssatz, nichts weiter |
 | Zweiten Worktree anlegen, obwohl die Session schon in einem läuft | Feature-Branch im bestehenden Worktree |
 | Unter Paseo `using-git-worktrees` oder `EnterWorktree` | Paseo `create_workspace` |
-| Mit Ticket die Spec vor dem Worktree committen | Worktree schon in Schritt 0 |
+| Spec vor dem Worktree schreiben oder committen | Mit Ticket Worktree in Schritt 0, ohne Ticket nach "Size the Work" |
