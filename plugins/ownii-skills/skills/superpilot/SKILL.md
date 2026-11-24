@@ -21,8 +21,11 @@ Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills d
    - Fachliche **und** technische Fragen sind erlaubt (Architektur, Libraries, Datenmodell, Schnittstellen). Was der Code beantwortet, wird nachgelesen statt gefragt.
    - Kein Visual Companion. Design läuft über Schritt 3.
    - **Ohne Ticket** nach "Size the Work" und vor dem Schreiben der Spec den Worktree anlegen (Abschnitt „Worktree“), damit Spec, Design und Plan auf dem Feature-Branch landen.
+   - Status (Worktree angelegt, auch nach Schritt 0): `brainstorm`.
    - Rest wie im Skill: Play back, Size the Work, Spec mit Builder Check, Spec-Freigabe. **Gate 1.**
 2. **Spec**: Gibt das Repo eine Doku-Konvention vor (CLAUDE.md/AGENTS.md, Vorlage, Ablageort), Spec und Plan danach ablegen statt unter `docs/superpowers/`. Bei UI ohne vorgegebenes Design (Figma, Screenshot, bestehender Screen, der nur erweitert wird) `**Design:** ausstehend` eintragen.
+   - Status (Spec committet vor Gate 1): `spec --gate approval --spec <pfad>`.
+   - Status (Gate 1 frei): `design` (UI ohne Design) bzw. `plan`.
 3. **Design** - nur wenn das Feature UI hat und kein Design vorgegeben ist. **Gate 2.**
    - **Werkzeug wählen**, beim ersten Design der Session; die Wahl gilt für den Rest der Session:
      - Claude Design ist verfügbar, wenn das `Artifact`-Tool von Claude Code da ist (die Artifacts von Antigravity zählen nicht) und `Artifact` mit `action: "quickstart"`, `intent: "design"` einen Design-Typ liefert.
@@ -31,6 +34,7 @@ Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills d
    - **Claude Design:** wie Schritt 3 "Design-Loop" in `../vibe-feature/SKILL.md` (relativ zum Ordner dieses Skills; Datei lesen und befolgen).
    - **Visual Companion** nach `visual-companion.md` im Ordner des Skills superpowers:brainstorming (die Skripte liegen dort unter `scripts/`; ist der Ordner nicht bekannt, nach `**/brainstorming/visual-companion.md` suchen), statt der Headless-Variante in vibe-feature: Mockups und Varianten im Browser, immer die vollständige URL mit `?key=` nennen, Auswahl aus den Events im `state_dir` lesen. Nur visuelle Fragen in den Browser, der Rest bleibt im Text.
    - Nach Freigabe das gewählte Mockup als `<topic>-design.html` neben die Spec legen und unter `**Design:**` verlinken.
+   - Status (Design vorgelegt): `design --gate approval --design <pfad>`.
 4. **Plan**: superpowers:writing-plans schreiben und committen, aber **nicht** zum Lesen vorlegen und die Methode nicht erfragen. Stattdessen:
    - **Technischer Überblick** in eigenen Worten: Was wird gebaut, wo im Code, welcher Ansatz, was die kritischen Stellen sind.
      - Einfache Aufgabe: 2-3 Sätze.
@@ -42,15 +46,20 @@ Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills d
      Passt? Und nach der Umsetzung eine Code-Tour über den Diff? (ja/nein)
      ```
      **Gate 3.** Bei Einwänden: Plan anpassen, Überblick erneut zeigen.
+   - Status (Plan committet, Überblick gezeigt): `plan --gate approval --plan <pfad>`.
 5. **Umsetzung** nach "Passt", ohne weitere Rückfragen:
+   - Status ("Passt"): `build`.
    - TDD (superpowers:test-driven-development); Akzeptanzkriterien werden zu Tests.
    - **Nach jedem Task** den `simplify`-Skill über den Diff dieses Tasks, danach Tests erneut, committen, dann nächster Task. Bei subagent-driven führt der Controller das nach dem Review jedes Tasks aus.
    - UI folgt dem freigegebenen Design.
    - Stopp-Regeln wie in vibe-feature: nur bei neuen Grundsatzentscheidungen, unerfüllbaren Akzeptanzkriterien oder Stopp-Bedingungen von superpowers. Weicht die Umsetzung spürbar vom technischen Überblick ab, ebenfalls kurz melden.
    - Vor Abschluss: superpowers:verification-before-completion.
+   - Status (nach verification-before-completion): `test`.
 6. **Manueller Test**: wie Schritt 5 in `../vibe-feature/SKILL.md` (relativ zum Ordner dieses Skills) (Umsetzungsbericht nach Vorlage, Zustands-Checkliste, Testschleife), aber **ohne Gate 3 und ohne superpowers:finishing-a-development-branch**. Im Bericht darf "Abweichungen/Entscheidungen" hier auch technische Punkte nennen.
 7. **Code-Tour** (nur wenn gewählt), nach dem Test, damit die Fixes aus dem Test schon drin sind: `code-tours:review-tour` über den Branch-Diff. Kommentare per `code-tours:tour-resolve` abarbeiten; wenn ein Fix Verhalten ändert, den betroffenen Zustand kurz erneut testen lassen.
+   - Status (Code-Tour startet): `tour`.
 8. **Ende**: Sagt der Prompter, dass alles passt: ein kurzer Abschlusssatz in eigenen Worten, sonst nichts. Keine Merge-, PR-, Push- oder Cleanup-Optionen anbieten und nichts davon ausführen. Wie die Umsetzung abgeschlossen wird, entscheidet der Prompter selbst.
+   - Status (Ende): `done`.
 
 ## Worktree
 
@@ -61,6 +70,14 @@ Ohne Rückfrage, der erste passende Fall gilt:
 3. **Sonst** superpowers:using-git-worktrees.
 
 Mit Ticket einen vorhandenen Branch zum Ticket (`git branch -a --list "*<KEY>*"`) weiterverwenden. Ein neuer Branch trägt den Ticket-Key, ohne Ticket einen kurzen Slug zum Thema aus dem Brainstorming; Präfix nach der Konvention des Repos.
+
+## Statusdatei
+
+Protokolliert Phasen- und Gate-Übergänge; ein fehlgeschlagener Aufruf ist nie ein Grund anzuhalten:
+```bash
+bash <skill-ordner>/scripts/status [-C <worktree>] <run> <phase> [--gate approval] [--spec|--design|--plan <pfad>]
+```
+`RUN` = Name der Spec ohne `-design.md` bzw. `.md` (z. B. `2026-11-23-flight-deck`). Läuft der Controller außerhalb des Worktrees (Orchestrator), `-C <worktree>` setzen.
 
 ## Übersteuerte Gates
 

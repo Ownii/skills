@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo "usage: status [-C DIR] RUN PHASE [--gate approval] [--spec P] [--design P] [--plan P]" >&2
+  exit 2
+}
+
+dir="."
+gate=""
+spec=""
+design=""
+plan=""
+has_spec=0
+has_design=0
+has_plan=0
+pos=()
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -C)
+      [ $# -ge 2 ] && [ -n "$2" ] || usage
+      dir="$2"
+      shift 2
+      ;;
+    --gate)
+      [ $# -ge 2 ] && [ "$2" = "approval" ] || usage
+      gate="$2"
+      shift 2
+      ;;
+    --spec|--design|--plan)
+      [ $# -ge 2 ] || usage
+      key="${1#--}"
+      printf -v "$key" '%s' "$2"
+      printf -v "has_$key" '%d' 1
+      shift 2
+      ;;
+    -h|--help)
+      usage
+      ;;
+    --)
+      shift
+      pos+=("$@")
+      break
+      ;;
+    -*)
+      usage
+      ;;
+    *)
+      pos+=("$1")
+      shift
+      ;;
+  esac
+done
+
+[ "${#pos[@]}" -eq 2 ] && [ -n "${pos[0]}" ] || usage
+run="${pos[0]}"
+phase="${pos[1]}"
+
+case "$phase" in
+  brainstorm|spec|design|plan|build|test|tour|done) ;;
+  *) usage ;;
+esac
+
+json_escape() {
+  local s="$2"
+  s="${s//\\/\\\\}"
+  s="${s//\"/\\\"}"
+  s="${s//$'\b'/\\b}"
+  s="${s//$'\f'/\\f}"
+  s="${s//$'\n'/\\n}"
+  s="${s//$'\r'/\\r}"
+  s="${s//$'\t'/\\t}"
+  printf -v "$1" '%s' "$s"
+}
+
+append_field() {
+  local escaped=""
+  json_escape escaped "$2"
+  line="$line,\"$1\":\"$escaped\""
+}
+
+ts=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+out_dir="$dir/.superpowers/superpilot"
+[ -d "$out_dir" ] || mkdir -p "$out_dir"
+if [ ! -f "$out_dir/.gitignore" ]; then
+  printf '*\n' > "$out_dir/.gitignore"
+fi
+
+esc_run=""
+json_escape esc_run "$run"
+line="{\"ts\":\"$ts\",\"run\":\"$esc_run\""
+[ -n "${PASEO_AGENT_ID:-}" ] && append_field agent "$PASEO_AGENT_ID"
+line="$line,\"phase\":\"$phase\""
+[ -n "$gate" ] && line="$line,\"gate\":\"$gate\""
+[ "$has_spec" -eq 1 ] && append_field spec "$spec"
+[ "$has_design" -eq 1 ] && append_field design "$design"
+[ "$has_plan" -eq 1 ] && append_field plan "$plan"
+line="$line}"
+
+printf '%s\n' "$line" >> "$out_dir/status.jsonl"
