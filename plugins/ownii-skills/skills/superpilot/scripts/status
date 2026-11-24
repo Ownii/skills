@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-shopt -u patsub_replacement 2>/dev/null || true
-
 usage() {
   echo "usage: status [-C DIR] RUN PHASE [--gate approval] [--spec P] [--design P] [--plan P]" >&2
   exit 2
@@ -16,10 +14,7 @@ plan=""
 has_spec=0
 has_design=0
 has_plan=0
-run=""
-phase=""
-has_run=0
-has_phase=0
+pos=()
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -29,27 +24,15 @@ while [ $# -gt 0 ]; do
       shift 2
       ;;
     --gate)
-      [ $# -ge 2 ] || usage
-      [ "$2" = "approval" ] || usage
+      [ $# -ge 2 ] && [ "$2" = "approval" ] || usage
       gate="$2"
       shift 2
       ;;
-    --spec)
+    --spec|--design|--plan)
       [ $# -ge 2 ] || usage
-      spec="$2"
-      has_spec=1
-      shift 2
-      ;;
-    --design)
-      [ $# -ge 2 ] || usage
-      design="$2"
-      has_design=1
-      shift 2
-      ;;
-    --plan)
-      [ $# -ge 2 ] || usage
-      plan="$2"
-      has_plan=1
+      key="${1#--}"
+      printf -v "$key" '%s' "$2"
+      printf -v "has_$key" '%d' 1
       shift 2
       ;;
     -h|--help)
@@ -57,39 +40,22 @@ while [ $# -gt 0 ]; do
       ;;
     --)
       shift
-      while [ $# -gt 0 ]; do
-        if [ "$has_run" -eq 0 ]; then
-          run="$1"
-          has_run=1
-        elif [ "$has_phase" -eq 0 ]; then
-          phase="$1"
-          has_phase=1
-        else
-          usage
-        fi
-        shift
-      done
+      pos+=("$@")
       break
       ;;
     -*)
       usage
       ;;
     *)
-      if [ "$has_run" -eq 0 ]; then
-        run="$1"
-        has_run=1
-      elif [ "$has_phase" -eq 0 ]; then
-        phase="$1"
-        has_phase=1
-      else
-        usage
-      fi
+      pos+=("$1")
       shift
       ;;
   esac
 done
 
-[ "$has_run" -eq 1 ] && [ "$has_phase" -eq 1 ] && [ -n "$run" ] || usage
+[ "${#pos[@]}" -eq 2 ] && [ -n "${pos[0]}" ] || usage
+run="${pos[0]}"
+phase="${pos[1]}"
 
 case "$phase" in
   brainstorm|spec|design|plan|build|test|tour|done) ;;
@@ -97,7 +63,7 @@ case "$phase" in
 esac
 
 json_escape() {
-  local s="$1"
+  local s="$2"
   s="${s//\\/\\\\}"
   s="${s//\"/\\\"}"
   s="${s//$'\b'/\\b}"
@@ -105,33 +71,31 @@ json_escape() {
   s="${s//$'\n'/\\n}"
   s="${s//$'\r'/\\r}"
   s="${s//$'\t'/\\t}"
-  printf '%s' "$s"
+  printf -v "$1" '%s' "$s"
+}
+
+append_field() {
+  local escaped=""
+  json_escape escaped "$2"
+  line="$line,\"$1\":\"$escaped\""
 }
 
 ts=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 out_dir="$dir/.superpowers/superpilot"
-mkdir -p "$out_dir"
+[ -d "$out_dir" ] || mkdir -p "$out_dir"
 if [ ! -f "$out_dir/.gitignore" ]; then
   printf '*\n' > "$out_dir/.gitignore"
 fi
 
-line="{\"ts\":\"$ts\",\"run\":\"$(json_escape "$run")\""
-if [ -n "${PASEO_AGENT_ID:-}" ]; then
-  line="$line,\"agent\":\"$(json_escape "$PASEO_AGENT_ID")\""
-fi
+esc_run=""
+json_escape esc_run "$run"
+line="{\"ts\":\"$ts\",\"run\":\"$esc_run\""
+[ -n "${PASEO_AGENT_ID:-}" ] && append_field agent "$PASEO_AGENT_ID"
 line="$line,\"phase\":\"$phase\""
-if [ -n "$gate" ]; then
-  line="$line,\"gate\":\"$gate\""
-fi
-if [ "$has_spec" -eq 1 ]; then
-  line="$line,\"spec\":\"$(json_escape "$spec")\""
-fi
-if [ "$has_design" -eq 1 ]; then
-  line="$line,\"design\":\"$(json_escape "$design")\""
-fi
-if [ "$has_plan" -eq 1 ]; then
-  line="$line,\"plan\":\"$(json_escape "$plan")\""
-fi
+[ -n "$gate" ] && line="$line,\"gate\":\"$gate\""
+[ "$has_spec" -eq 1 ] && append_field spec "$spec"
+[ "$has_design" -eq 1 ] && append_field design "$design"
+[ "$has_plan" -eq 1 ] && append_field plan "$plan"
 line="$line}"
 
 printf '%s\n' "$line" >> "$out_dir/status.jsonl"
