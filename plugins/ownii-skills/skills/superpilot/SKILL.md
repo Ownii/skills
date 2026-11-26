@@ -31,16 +31,16 @@ Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills d
      - Claude Design ist verfügbar, wenn das `Artifact`-Tool von Claude Code da ist (die Artifacts von Antigravity zählen nicht) und `Artifact` mit `action: "quickstart"`, `intent: "design"` einen Design-Typ liefert.
      - Claude Design verfügbar: eine Frage, Multiple Choice mit Empfehlung. Claude Design = teilbarer Link, Kommentare im Artifact, Design-System. Visual Companion = lokal im Browser, Varianten nebeneinander zum Anklicken. Empfohlen wird Claude Design, wenn der Quickstart ein eigenes Design-System des Projekts listet (nicht nur das Default), sonst der Visual Companion.
      - Claude Design nicht verfügbar (kein `Artifact`-Tool, z.B. headless unter Paseo oder in Antigravity, oder kein Design-Typ): Visual Companion, ohne Frage.
-   - **Claude Design:** wie Schritt 3 "Design-Loop" in `../vibe-feature/SKILL.md` (relativ zum Ordner dieses Skills; Datei lesen und befolgen).
-   - **Visual Companion** nach `visual-companion.md` im Ordner des Skills superpowers:brainstorming (die Skripte liegen dort unter `scripts/`; ist der Ordner nicht bekannt, nach `**/brainstorming/visual-companion.md` suchen), statt der Headless-Variante in vibe-feature: Mockups und Varianten im Browser, immer die vollständige URL mit `?key=` nennen, Auswahl aus den Events im `state_dir` lesen. Nur visuelle Fragen in den Browser, der Rest bleibt im Text.
-   - Nach Freigabe das gewählte Mockup als `<topic>-design.html` neben die Spec legen und unter `**Design:**` verlinken.
+   - **Claude Design:** aus dem Design-Typ des Quickstarts ein Design-Artifact erzeugen, Inhalt aus der Spec (Ziel, Akzeptanzkriterien); Design-System des Projekts nehmen, falls gelistet, sonst Default. Der Prompter kommentiert im Artifact; Kommentare per `ArtifactComments` lesen, einarbeiten, neu publishen, bis er freigibt. Den Artifact-Link zusätzlich unter `**Design:**` eintragen.
+   - **Visual Companion** nach `visual-companion.md` im Ordner des Skills superpowers:brainstorming (die Skripte liegen dort unter `scripts/`; ist der Ordner nicht bekannt, nach `**/brainstorming/visual-companion.md` suchen): Mockups und Varianten im Browser, immer die vollständige URL mit `?key=` nennen, Auswahl aus den Events im `state_dir` lesen. Nur visuelle Fragen in den Browser, der Rest bleibt im Text.
+   - Nach Freigabe das Design (Artifact-Quelle bzw. gewähltes Mockup) als `<topic>-design.html` neben die Spec legen (headless Sessions können das Artifact nicht lesen), unter `**Design:**` verlinken, committen.
    - Status (Design vorgelegt): `design --gate approval --design <pfad>`.
 4. **Plan**: superpowers:writing-plans schreiben und committen, aber **nicht** zum Lesen vorlegen und die Methode nicht erfragen. Stattdessen:
    - **Technischer Überblick** in eigenen Worten: Was wird gebaut, wo im Code, welcher Ansatz, was die kritischen Stellen sind.
      - Einfache Aufgabe: 2-3 Sätze.
      - Komplexe Aufgabe: 2-3 Absätze.
      - Keine Task-Liste und keine Code-Ausschnitte; der Plan-Pfad steht in einer Zeile darunter.
-   - Ausführungsmethode selbst wählen (Regel in vibe-feature, Abschnitt "Ausführungsmethode wählen"), eine Zeile: `Umsetzung: <Methode> - <warum>.`
+   - Ausführungsmethode selbst wählen (Abschnitt „Ausführungsmethode wählen“), eine Zeile: `Umsetzung: <Methode> - <warum>.`
    - Abschluss mit einer Frage zur Code-Tour (Prompter entscheidet, wie tief er in den Code einsteigt):
      ```
      Passt? Und nach der Umsetzung eine Code-Tour über den Diff? (ja/nein)
@@ -52,10 +52,13 @@ Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills d
    - TDD (superpowers:test-driven-development); Akzeptanzkriterien werden zu Tests.
    - **Nach jedem Task** den `simplify`-Skill über den Diff dieses Tasks, danach Tests erneut, committen, dann nächster Task. Bei subagent-driven führt der Controller das nach dem Review jedes Tasks aus.
    - UI folgt dem freigegebenen Design.
-   - Stopp-Regeln wie in vibe-feature: nur bei neuen Grundsatzentscheidungen, unerfüllbaren Akzeptanzkriterien oder Stopp-Bedingungen von superpowers. Weicht die Umsetzung spürbar vom technischen Überblick ab, ebenfalls kurz melden.
+   - Anhalten und fragen **nur** bei einer neuen Grundsatzentscheidung, die die Spec nicht abdeckt (neuer Service/Modul, neue Library, Auth/Zugriffsgrenzen, Datenmodell/Migration, öffentliche Schnittstelle, Infrastruktur mit Kosten), bei einem unerfüllbaren Akzeptanzkriterium oder bei den Stopp-Bedingungen aus superpowers:subagent-driven-development (destruktiv, security-sensitiv, Seiteneffekt außerhalb des Worktrees). Frage in max. 4 Zeilen mit Empfehlung. Weicht die Umsetzung spürbar vom technischen Überblick ab, ebenfalls kurz melden. Alles andere: entscheiden, im Ledger/Plan notieren, weiter.
+   - Rote Baseline-Tests vor dem Start: kurz melden und fragen, sonst ist "grün" am Ende nichts wert.
    - Vor Abschluss: superpowers:verification-before-completion.
    - Status (nach verification-before-completion): `test`.
-6. **Manueller Test**: wie Schritt 5 in `../vibe-feature/SKILL.md` (relativ zum Ordner dieses Skills) (Umsetzungsbericht nach Vorlage, Zustands-Checkliste, Testschleife), aber **ohne Gate 3 und ohne superpowers:finishing-a-development-branch**. Im Bericht darf "Abweichungen/Entscheidungen" hier auch technische Punkte nennen.
+6. **Manueller Test**: alles committet, **kein Push, kein PR**. Umsetzungsbericht nach Vorlage unten, dann Testschleife:
+   - Durch die Zustände der Checkliste führen, einen nach dem anderen: App starten bzw. laufen lassen, Zustand herstellen (Testdaten, Rolle/Login, Flags), konkreten Klickpfad nennen, bei UI Screenshot zeigen, falls möglich.
+   - Prompter meldet Befund → fixen (Test zuerst, wenn es ein Bug ist), committen, Zustand erneut zeigen. Kein Rückfrage-Ping zwischen den Zuständen außer dem nächsten Schritt.
 7. **Code-Tour** (nur wenn gewählt), nach dem Test, damit die Fixes aus dem Test schon drin sind: `code-tours:review-tour` über den Branch-Diff. Kommentare per `code-tours:tour-resolve` abarbeiten; wenn ein Fix Verhalten ändert, den betroffenen Zustand kurz erneut testen lassen.
    - Status (Code-Tour startet): `tour`.
 8. **Ende**: Sagt der Prompter, dass alles passt: ein kurzer Abschlusssatz in eigenen Worten, sonst nichts. Keine Merge-, PR-, Push- oder Cleanup-Optionen anbieten und nichts davon ausführen. Wie die Umsetzung abgeschlossen wird, entscheidet der Prompter selbst.
@@ -78,6 +81,25 @@ Protokolliert Phasen- und Gate-Übergänge; ein fehlgeschlagener Aufruf ist nie 
 bash <skill-ordner>/scripts/status [-C <worktree>] <run> <phase> [--gate approval] [--spec|--design|--plan <pfad>]
 ```
 `RUN` = Name der Spec ohne `-design.md` bzw. `.md` (z. B. `2026-11-23-flight-deck`). Läuft der Controller außerhalb des Worktrees (Orchestrator), `-C <worktree>` setzen.
+
+## Ausführungsmethode wählen
+
+- **Subagent-driven** (superpowers:subagent-driven-development), wenn: mehr als ~5 Tasks, oder Tasks weitgehend unabhängig, oder ein Fehler teuer wäre (Security, Daten).
+- **Native** (superpowers:executing-plans), sonst.
+
+## Vorlage: Umsetzungsbericht (max. 8 Zeilen + Checkliste)
+
+```
+**<Feature> ist umgesetzt, bereit zum Testen** - Branch `<branch>` (Worktree `<pfad>`), committet, nicht gepusht.
+Tests/Lint: grün (<n> neu), simplify gelaufen
+Abweichungen/Entscheidungen: <je Punkt max. eine Zeile; sonst "keine">
+
+Zustände zum Durchklicken:
+- [ ] <fachlicher Zustand, z.B. "Neukunde ohne Bestellungen", "Admin vs. Mitarbeiter"> - <wie herstellen, eine Zeile>
+Start mit Zustand 1? (oder nenn einen anderen)
+```
+
+Zustände = **fachliche** Zustände der Anwendung (Datenlage, Status im Ablauf, Rolle), abgeleitet aus Akzeptanzkriterien und Design-Varianten, max. ~5. Technische Fehlerzustände (offline, Timeout, 500er) nicht manuell durchklicken - die sind durch Tests abgedeckt; nur aufnehmen, wenn die Spec ein fachliches Verhalten dafür festlegt.
 
 ## Übersteuerte Gates
 
