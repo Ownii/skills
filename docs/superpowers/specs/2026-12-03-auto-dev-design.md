@@ -39,18 +39,25 @@ Ungenutztes Kontingent der Claude-Subscription sinnvoll verbrauchen, ohne dass d
 - `claude -p` meldet auf stderr, wann die Anmeldung endet.
 - Die Statuszeile läuft headless nicht, taugt also nicht als Kontingent-Quelle.
 - CronCreate (Claude Code): Wecker leben nur in der Session, feuern nur im Leerlauf, wiederkehrende bis zu 30 min verspätet.
-- SendMessage (Claude Code): Eine Session in anderem Berechtigungsmodus hält Nachrichten zur Freigabe zurück. Sub-Sessions brauchen deshalb denselben Modus wie der Orchestrator.
+- SendMessage (Claude Code) taugt nicht zum Antworten: Die Nachricht kommt beim Sub-Agent als Nachricht einer anderen Session an, und er wertet sie nicht als Antwort des Nutzers.
+- `claude -p "<prompt>" --output-format json` liefert `session_id` und als `result` die letzte Nachricht des Sub-Agents (Frage oder Fertigmeldung). `claude -p "<antwort>" --resume <session_id>` setzt dieselbe Session fort; die Antwort gilt dort als Eingabe des Nutzers. Das funktioniert in einem frisch angelegten Worktree ohne Vertrauensabfrage.
+- `claude --bg` verlangt einen als vertrauenswürdig bestätigten Ordner; ein mit `git worktree add` angelegter Worktree ist das nicht.
+- Paseo: `send_agent_prompt` wird vom Sub-Agent als Antwort angenommen. Start- und Folgenachricht sind für ihn aber als Nachricht eines anderen Agents erkennbar; die Startnachricht trägt zusätzlich den Titel des Orchestrator-Agents.
 - superpilot und vibe-feature enden ohne Merge und mit einer manuellen Testschleife; Freigaben: Spec, Design (bei UI), „Passt“ (nur superpilot).
 
-## Ungeprüfte Annahmen (erster Schritt im Plan)
+## Annahmen: Prüfergebnis (2026-12-03)
 
-1. `claude --bg` in einem Worktree plus `SendMessage` mit `notify_when_idle` reicht, um einen Sub-Agent zu starten, seine Frage zu lesen (`claude logs`) und zu antworten.
-2. Ein CronCreate-Wecker, der kurz nach dem Reset feuert, weckt eine Session, die vorher ins Limit gelaufen ist.
-3. `claude -p "/usage"` antwortet auch bei erreichtem Limit.
-4. Ein Paseo-Heartbeat mit `maxRuns: 1` taugt als einmaliger Wecker.
-5. Ein wiederkehrender Wecker (CronCreate, Paseo-Heartbeat) feuert nach Ruhezustand oder Offline-Phase wieder, und ein Takt, der mangels Netz scheitert, verhindert die folgenden nicht.
+1. Sub-Agent in reinem Claude Code über `claude --bg` plus `SendMessage`: **nicht bestanden.** Start, Leerlauf-Meldung und Lesen der Frage funktionieren, aber die Antwort wird nicht als Antwort des Nutzers gewertet, und `--bg` scheitert in einem neuen Worktree an der Vertrauensabfrage. Ersatz, geprüft: `claude -p` mit `--resume` als Hintergrundprozess (siehe Werkzeugtabelle).
+2. Einmaliger CronCreate-Wecker: **bestanden** (feuert einmal und löscht sich). Der Teil „nach erreichtem Limit“ ist **offen**, nicht prüfbar ohne Limit.
+3. `claude -p "/usage"` bei erreichtem Limit: **offen**, nicht prüfbar ohne Limit.
+4. Einmaliger Paseo-Heartbeat mit `maxRuns: 1`: **bestanden** (feuert einmal). Der Eintrag bleibt danach bestehen und wird vom Orchestrator gelöscht.
+5. Wiederkehrender Wecker nach Ruhezustand oder Offline-Phase: **offen**, nicht prüfbar ohne Ruhezustand.
 
-Hält eine Annahme nicht, gilt der Rückfall in der Werkzeugtabelle.
+Zusätzlich geprüft: Unter Paseo nimmt der Sub-Agent `send_agent_prompt` als Antwort an (**bestanden**).
+
+Für die offenen Punkte gilt der Rückfall: stündlicher Kontrollgang, vorsichtiges Verhalten bei unlesbarem Kontingent.
+
+Folge für das Ziel „Sub-Agent weiß nichts von auto-dev“: In reinem Claude Code gilt es vollständig. Unter Paseo erfährt der Sub-Agent nichts über auto-dev und dessen Regeln, sieht aber, dass ein anderer Agent ihn beauftragt.
 
 ## Ansätze
 
@@ -193,16 +200,16 @@ Umgebung: Paseo, wenn `PASEO_AGENT_ID` gesetzt und der Paseo-MCP da ist; sonst r
 
 | Schritt | Paseo | Reines Claude Code |
 |---|---|---|
-| Arbeitsplatz anlegen | `create_workspace`, `isolation: worktree`, `mode: branch-off`, `baseBranch` = Zielbranch | `git worktree add` mit neuem Branch vom Zielbranch |
-| Sub-Agent starten | `create_agent` im Workspace, `notifyOnFinish` | `claude --bg` im Worktree, gleicher Berechtigungsmodus |
-| Meldung bei fertig oder wartend | kommt über `notifyOnFinish` | `SendMessage` mit `notify_when_idle` |
-| Frage lesen | Abschlussmeldung bzw. `get_agent_activity` | `claude logs <id>` |
-| Antworten, neu anstoßen | `send_agent_prompt` | `SendMessage` |
-| Anhalten | `cancel_agent` | `claude stop <id>` |
+| Arbeitsplatz anlegen | `create_workspace`, `isolation: worktree`, `mode: branch-off`, `baseBranch` = Zielbranch | `git worktree add <repo>.worktrees/<slug> -b <branch> <zielbranch>` (außerhalb des Repos, damit der Checkout sauber bleibt) |
+| Sub-Agent starten | `create_agent` im Workspace, `notifyOnFinish` | im Worktree `claude -p "<prompt>" --permission-mode <modus> --output-format json` als Hintergrundprozess (`Bash`, `run_in_background`, längstes Zeitlimit); `session_id` in die Lauf-Datei |
+| Meldung bei fertig oder wartend | kommt über `notifyOnFinish`, mit der letzten Nachricht des Agents | der Hintergrundprozess endet; `result` ist die letzte Nachricht, `is_error` zeigt Abbruch (z. B. Limit) |
+| Frage lesen | steht in der Meldung, sonst `get_agent_activity` | steht in `result` |
+| Antworten, neu anstoßen | `send_agent_prompt` | `claude -p "<antwort>" --resume <session_id>`, sonst wie beim Start |
+| Anhalten | `cancel_agent` | Hintergrundprozess beenden (`TaskStop`); später mit `--resume` und „mach weiter“ fortsetzen |
 | Berechtigungsanfragen | `list_pending_permissions`, `respond_to_permission` | entfällt, der Modus entscheidet |
-| Einmaliger Wecker | `create_heartbeat` mit `maxRuns: 1` | `CronCreate`, `recurring: false` |
+| Einmaliger Wecker | `create_heartbeat` mit `maxRuns: 1`; nach dem Feuern `delete_heartbeat` | `CronCreate`, `recurring: false` |
 | Kontrollgang | `create_heartbeat`, stündlich | `CronCreate`, stündlich |
-| Aufräumen | `archive_workspace` | `claude rm <id>`, `git worktree remove` |
+| Aufräumen | `archive_workspace` | `git worktree remove`, gemergten Branch löschen |
 | Kontingent lesen | `claude -p "/usage"` | `claude -p "/usage"` |
 
 Rückfall, wenn ein einmaliger Wecker nicht funktioniert oder verschlafen wurde: Der stündliche Kontrollgang übernimmt.
@@ -210,8 +217,6 @@ Rückfall, wenn ein einmaliger Wecker nicht funktioniert oder verschlafen wurde:
 ## Dem Builder überlassen
 
 - Wortlaut und Gliederung der `SKILL.md`; ob die Werkzeugtabelle in eine eigene Datei wandert.
-- Die fünf ungeprüften Annahmen ausprobieren, bevor der Skill geschrieben wird, und die Tabelle anpassen.
 - Genaues Format der Lauf-Datei.
-- Ablageort der Worktrees in reinem Claude Code.
 - README-Eintrag und Versionssprung in `plugin.json` (0.8.0 → 0.9.0).
 - Tests des Skills nach superpowers:writing-skills.
