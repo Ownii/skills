@@ -102,7 +102,7 @@ Regel: Die Lauf-Datei ist die Wahrheit. Jeder Weckruf und jede Meldung beginnt d
 3. **Vorab-Check.** Aufgaben und Repo durchgehen und alles finden, was später einen Menschen bräuchte: Logins, Secrets, Geräte oder Emulatoren, Testdaten, Dienste, Berechtigungen. Jeden Punkt jetzt mit dem Nutzer lösen oder als bekannte Lücke in die Lauf-Datei schreiben. Feste Punkte:
    - Kontingent lesen (`claude -p "/usage"`) und nächsten Reset notieren.
    - Anmeldung: wann sie endet und ob das in den Lauf fällt. Wenn ja, meldet sich der Nutzer vorher neu an, oder der Lauf endet dort und der Bericht vermerkt es.
-   - Ruhezustand: Der Lauf verträgt ihn (zugeklappt, unterwegs, offline), steht in der Zeit aber still. Der Nutzer weiß das. Gegen den Ruhezustand bei Untätigkeit startet der Orchestrator in reinem Claude Code `caffeinate -i` im Hintergrund **(Vorschlag)**.
+   - Ruhezustand: Der Lauf verträgt ihn (zugeklappt, unterwegs, offline), steht in der Zeit aber still. Der Nutzer weiß das. Gegen den Ruhezustand bei Untätigkeit startet der Orchestrator bei jedem Kontrollgang `caffeinate -i -t 3900` im Hintergrund, in beiden Umgebungen; der Prozess läuft von selbst aus **(Vorschlag)**.
    - Berechtigungsmodus bestätigen; Sub-Agents starten im selben.
    - Checkout: Der Checkout, in dem der Orchestrator läuft, steht auf dem Zielbranch und gehört für die Dauer des Laufs dem Orchestrator (Nutzerentscheidung). Der Nutzer wird darauf hingewiesen: Wer im selben Repo arbeiten will, nimmt einen eigenen Worktree.
    - Zielbranch existiert, Arbeitsverzeichnis ist sauber, die Tests sind auf dem Zielbranch grün. Rote Tests werden jetzt besprochen, weil superpilot sonst später danach fragt.
@@ -142,7 +142,7 @@ Arbeitsort „alles im Haupt-Worktree“: keine Arbeitsplätze, eine Aufgabe nac
 
 Auslöser: Nutzer bittet um Stopp, Liste fertig und Ziel erreicht, Weekly-Kontingent leer, vereinbartes Ende.
 
-- Wecker löschen, `caffeinate` beenden.
+- Wecker löschen.
 - Bei Stopp oder Zeitende: laufende Sub-Agents anhalten. Halbfertiges wird nicht gemerged; Branch und Stand stehen im Bericht.
 - Bericht abschließen, Status in der Lauf-Datei auf „beendet (Grund)“.
 - Eine kurze Schlussnachricht mit dem Pfad zum Bericht.
