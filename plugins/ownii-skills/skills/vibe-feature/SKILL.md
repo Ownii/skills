@@ -7,7 +7,7 @@ description: Use when a developer wants to vibe code a feature ("lass uns X vibe
 
 ## Overview
 
-Aufbau: superpowers → superpilot → vibe-feature. **REQUIRED SUB-SKILL:** ownii-skills:superpilot. Der Ablauf, Worktree, Design, Statusdatei, Testschleife und alle Übersteuerungen von superpilot gelten auch hier. Dieser Skill ändert nur, was für Vibe Coding anders ist: Der Mensch steuert **Fachlichkeit und Grundsatzentscheidungen**, genehmigt die Spec und (bei UI) das Design, alles Technische danach läuft autonom.
+Aufbau: superpowers → superpilot → vibe-feature. **REQUIRED SUB-SKILL:** ownii-skills:superpilot. Der Ablauf, Branch (kein eigener Worktree), Design, Statusdatei, Testschleife und alle Übersteuerungen von superpilot gelten auch hier. Dieser Skill ändert nur, was für Vibe Coding anders ist: Der Mensch steuert **Fachlichkeit und Grundsatzentscheidungen**, genehmigt die Spec und (bei UI) das Design, alles Technische danach läuft autonom.
 
 **Durchgehendes Prinzip: kurz.** Der Prompter codet nebenher. Was er nicht in 20 Sekunden lesen kann, wird nicht gelesen und endet in einem LGTM. Jede Nachricht: so kurz wie möglich, Entscheidung vorne.
 

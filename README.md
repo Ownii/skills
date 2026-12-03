@@ -36,7 +36,7 @@ Danach `version` in `plugins/ownii-skills/.claude-plugin/plugin.json` hochzähle
 ## Enthaltene Skills
 
 - `tldr` – Zusammenfassung der letzten Antwort oder eines Themas. Übernommen aus [itsdevcoffee/devcoffee-agent-skills](https://github.com/itsdevcoffee/devcoffee-agent-skills) (MIT).
-- `vibe-feature` – Vibe Coding auf Basis von `superpilot`: gleicher Ablauf (Worktree, Design, Statusdatei für Flight Deck, Testschleife), aber nur fachliche Fragen, kein technischer Überblick, keine Code-Tour. Benötigt das Plugin [superpowers](https://github.com/obra/superpowers).
+- `vibe-feature` – Vibe Coding auf Basis von `superpilot`: gleicher Ablauf (Feature-Branch ohne eigenen Worktree, Design, Statusdatei für Flight Deck, Testschleife), aber nur fachliche Fragen, kein technischer Überblick, keine Code-Tour. Benötigt das Plugin [superpowers](https://github.com/obra/superpowers).
 - `superpilot` – Feature-Entwicklung mit superpowers, aber mit weniger Rückfragen und mehr technischer Steuerung als `vibe-feature`. Details unten.
 - `check-ticket-done` – Prüft, ob ein Ticket fertig ist: Akzeptanzkriterien gegen den Code, Build/Tests, Testabdeckung nur in Projekten mit gepflegter Testsuite. Benötigt das Plugin [superpowers](https://github.com/obra/superpowers).
 
@@ -50,7 +50,7 @@ Eine Abwandlung des superpowers-Workflows (Brainstorming → Spec → Plan → U
 | Visual Companion im Browser | UI-Design wird bei Bedarf (wenn keins vorgegeben ist) interaktiv erarbeitet. Beim ersten Design der Session fragt Claude, ob über ein Claude-Design-Artifact oder über den Visual Companion im Browser; die Wahl gilt für die ganze Session. Ohne Claude Design (headless, z.B. Paseo) direkt über den Visual Companion |
 | Plan zum Lesen vorlegen, Ausführungsmethode wählen lassen | Plan wird nur committet. Claude erklärt den technischen Ansatz (2–3 Sätze, bei komplexen Aufgaben 2–3 Absätze), wählt die Methode selbst, du bestätigst einmal mit „Passt“ |
 | – | Beim „Passt“ entscheidest du, ob es nach der Umsetzung eine Code-Tour über den Diff gibt |
-| Worktree erst nach Rückfrage | Immer Worktree, angelegt bevor die Spec entsteht (mit Ticket schon vor dem Brainstorming), damit Spec, Design und Plan auf dem Feature-Branch landen. Läuft die Session schon in einem Worktree, wird der genutzt; in Paseo-Sessions legt Paseo den Worktree an |
+| Worktree erst nach Rückfrage | Kein eigener Worktree: Umsetzung im Arbeitsverzeichnis der Session (Haupt-Checkout oder bestehender Worktree). Der Feature-Branch wird angelegt, bevor die Spec entsteht (mit Ticket schon vor dem Brainstorming). Einen Worktree gibt es nur, wenn du ihn ausdrücklich willst; in Paseo-Sessions legt ihn dann Paseo an |
 | Spec und Plan unter `docs/superpowers/` | Gibt das Repo eine Doku-Konvention vor, gilt die |
 | kein `simplify` | `simplify` nach jedem Task |
 | Nach der Umsetzung Merge/PR/Verwerfen anbieten | Manueller Test mit Testfall-Checkliste, dann die Code-Tour, danach Schluss. Merge/PR machst du selbst |

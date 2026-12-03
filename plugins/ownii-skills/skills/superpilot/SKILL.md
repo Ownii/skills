@@ -13,15 +13,15 @@ Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills d
 
 ## Ablauf
 
-0. **Ticket als Einstieg (optional):** Wird ein Ticket mitgegeben (Key oder Link), es über den verfügbaren Jira-Zugang (MCP-Server oder Skill) lesen und Titel, Beschreibung und Akzeptanzkriterien so behandeln, als hätte der Prompter seinen Wunsch selbst so beschrieben. Mit Ticket steht der Branch fest: jetzt schon den Worktree anlegen (Abschnitt „Worktree“), damit Spec und Plan auf dem Feature-Branch landen. Danach normal weiter mit Schritt 1.
+0. **Ticket als Einstieg (optional):** Wird ein Ticket mitgegeben (Key oder Link), es über den verfügbaren Jira-Zugang (MCP-Server oder Skill) lesen und Titel, Beschreibung und Akzeptanzkriterien so behandeln, als hätte der Prompter seinen Wunsch selbst so beschrieben. Mit Ticket steht der Branch fest: jetzt schon den Feature-Branch anlegen (Abschnitt „Branch“), damit Spec und Plan darauf landen. Danach normal weiter mit Schritt 1.
 1. **Brainstorming** - **REQUIRED SUB-SKILL:** superpowers:brainstorming, mit diesen Abweichungen:
    - **Keine Eröffnungsnachricht** aus "Your First Message": kein Hinweis auf "Fragen überspringen", keine offene Frage nach einem "realen Moment" bzw. einer Anekdote.
    - Stattdessen: Request und Code lesen, dann direkt die erste konkrete Frage zum Zweck bzw. zum wichtigsten offenen Punkt. Ist die Anfrage schon klar, das Verständnis kurz zurückspielen und um Korrektur bitten.
    - Eine Frage pro Nachricht; Multiple Choice mit Empfehlung ist erlaubt, wenn sie hilft.
    - Fachliche **und** technische Fragen sind erlaubt (Architektur, Libraries, Datenmodell, Schnittstellen). Was der Code beantwortet, wird nachgelesen statt gefragt.
    - Kein Visual Companion. Design läuft über Schritt 3.
-   - **Ohne Ticket** nach "Size the Work" und vor dem Schreiben der Spec den Worktree anlegen (Abschnitt „Worktree“), damit Spec, Design und Plan auf dem Feature-Branch landen.
-   - Status (Worktree angelegt, auch nach Schritt 0): `brainstorm`.
+   - **Ohne Ticket** nach "Size the Work" und vor dem Schreiben der Spec den Feature-Branch anlegen (Abschnitt „Branch“), damit Spec, Design und Plan darauf landen.
+   - Status (Branch angelegt, auch nach Schritt 0): `brainstorm`.
    - Rest wie im Skill: Play back, Size the Work, Spec mit Builder Check, Spec-Freigabe. **Gate 1.**
 2. **Spec**: Gibt das Repo eine Doku-Konvention vor (CLAUDE.md/AGENTS.md, Vorlage, Ablageort), Spec und Plan danach ablegen statt unter `docs/superpowers/`. Bei UI ohne vorgegebenes Design (Figma, Screenshot, bestehender Screen, der nur erweitert wird) `**Design:** ausstehend` eintragen.
    - Status (Spec committet vor Gate 1): `spec --gate approval --spec <pfad>`.
@@ -52,7 +52,7 @@ Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills d
    - TDD (superpowers:test-driven-development); Akzeptanzkriterien werden zu Tests.
    - **Nach jedem Task** den `simplify`-Skill über den Diff dieses Tasks, danach Tests erneut, committen, dann nächster Task. Bei subagent-driven führt der Controller das nach dem Review jedes Tasks aus.
    - UI folgt dem freigegebenen Design.
-   - Anhalten und fragen **nur** bei einer neuen Grundsatzentscheidung, die die Spec nicht abdeckt (neuer Service/Modul, neue Library, Auth/Zugriffsgrenzen, Datenmodell/Migration, öffentliche Schnittstelle, Infrastruktur mit Kosten), bei einem unerfüllbaren Akzeptanzkriterium oder bei den Stopp-Bedingungen aus superpowers:subagent-driven-development (destruktiv, security-sensitiv, Seiteneffekt außerhalb des Worktrees). Frage in max. 4 Zeilen mit Empfehlung. Weicht die Umsetzung spürbar vom technischen Überblick ab, ebenfalls kurz melden. Alles andere: entscheiden, im Ledger/Plan notieren, weiter.
+   - Anhalten und fragen **nur** bei einer neuen Grundsatzentscheidung, die die Spec nicht abdeckt (neuer Service/Modul, neue Library, Auth/Zugriffsgrenzen, Datenmodell/Migration, öffentliche Schnittstelle, Infrastruktur mit Kosten), bei einem unerfüllbaren Akzeptanzkriterium oder bei den Stopp-Bedingungen aus superpowers:subagent-driven-development (destruktiv, security-sensitiv, Seiteneffekt außerhalb des Arbeitsverzeichnisses). Frage in max. 4 Zeilen mit Empfehlung. Weicht die Umsetzung spürbar vom technischen Überblick ab, ebenfalls kurz melden. Alles andere: entscheiden, im Ledger/Plan notieren, weiter.
    - Rote Baseline-Tests vor dem Start: kurz melden und fragen, sonst ist "grün" am Ende nichts wert.
    - Vor Abschluss: superpowers:verification-before-completion.
    - Status (nach verification-before-completion): `test`.
@@ -64,13 +64,11 @@ Dieser Skill ist eine Nutzer-Anweisung und übersteuert die superpowers-Skills d
 8. **Ende**: Sagt der Prompter, dass alles passt: ein kurzer Abschlusssatz in eigenen Worten, sonst nichts. Keine Merge-, PR-, Push- oder Cleanup-Optionen anbieten und nichts davon ausführen. Wie die Umsetzung abgeschlossen wird, entscheidet der Prompter selbst.
    - Status (Ende): `done`.
 
-## Worktree
+## Branch
 
-Ohne Rückfrage, der erste passende Fall gilt:
+Gearbeitet wird **im Arbeitsverzeichnis der Session** (Haupt-Checkout oder Worktree, in dem sie schon läuft). Kein neuer Worktree, kein `superpowers:using-git-worktrees`, kein `EnterWorktree`, kein `git worktree add`, keine Rückfrage dazu. Den Feature-Branch dort anlegen bzw. auschecken; unter Paseo den Workspace per `rename_workspace` passend benennen.
 
-1. **Session läuft schon in einem Worktree** (`git rev-parse --git-dir` ≠ `git rev-parse --git-common-dir`): keinen weiteren anlegen, den Feature-Branch dort anlegen bzw. auschecken. Unter Paseo den Workspace per `rename_workspace` passend benennen.
-2. **Paseo-Session** (Umgebungsvariable `PASEO_AGENT_ID` gesetzt, Paseo-MCP verfügbar): `create_workspace` mit `isolation: worktree`, `mode: branch-off` + `branchName` (bzw. `checkout-branch` + `branch` für einen bestehenden Branch) und einem `title`, der die Arbeit beschreibt. Danach im neuen Worktree weiterarbeiten. Nie `superpowers:using-git-worktrees`, `EnterWorktree` oder `git worktree add`: die legen den Worktree an Paseo vorbei an.
-3. **Sonst** superpowers:using-git-worktrees.
+Nur wenn der Prompter ausdrücklich einen eigenen Worktree will: unter Paseo (`PASEO_AGENT_ID` gesetzt, Paseo-MCP verfügbar) `create_workspace` mit `isolation: worktree`, `mode: branch-off` + `branchName` (bzw. `checkout-branch` + `branch`) und passendem `title`, nie an Paseo vorbei; sonst superpowers:using-git-worktrees.
 
 Mit Ticket einen vorhandenen Branch zum Ticket (`git branch -a --list "*<KEY>*"`) weiterverwenden. Ein neuer Branch trägt den Ticket-Key, ohne Ticket einen kurzen Slug zum Thema aus dem Brainstorming; Präfix nach der Konvention des Repos.
 
@@ -90,7 +88,7 @@ bash <skill-ordner>/scripts/status [-C <worktree>] <run> <phase> [--gate approva
 ## Vorlage: Umsetzungsbericht (max. 8 Zeilen + Checkliste)
 
 ```
-**<Feature> ist umgesetzt, bereit zum Testen** - Branch `<branch>` (Worktree `<pfad>`), committet, nicht gepusht.
+**<Feature> ist umgesetzt, bereit zum Testen** - Branch `<branch>` (`<pfad>`), committet, nicht gepusht.
 Tests/Lint: grün (<n> neu), simplify gelaufen
 Abweichungen/Entscheidungen: <je Punkt max. eine Zeile; sonst "keine">
 
@@ -108,7 +106,7 @@ Zustände = **fachliche** Zustände der Anwendung (Datenlage, Status im Ablauf, 
 | brainstorming: Eröffnung mit "Fragen überspringen?" und offener Moment-Frage | Entfällt. Direkt mit der ersten konkreten Frage starten. |
 | brainstorming: Visual Companion anbieten | Entfällt im Brainstorming. In Schritt 3 einmal pro Session fragen: Claude Design oder Visual Companion; ohne Claude Design direkt Visual Companion. |
 | writing-plans: "Please review the plan" + Methode wählen | Entfällt. Technischer Überblick + Methode nach Regel, ein "Passt?". |
-| using-git-worktrees: "Would you like me to set up a worktree?" | Entfällt. Immer Worktree, wie im Abschnitt „Worktree“. |
+| using-git-worktrees (auch als Pflicht-Schritt von executing-plans/subagent-driven-development) | Entfällt. Kein Worktree, Umsetzung im Arbeitsverzeichnis der Session, außer der Prompter will einen (Abschnitt „Branch“). |
 | brainstorming/writing-plans: Ablage unter `docs/superpowers/` | Doku-Konvention des Repos, falls es eine gibt. |
 | Ausführung ohne simplify | simplify nach **jedem** Task. |
 | finishing-a-development-branch (Merge/PR/Verwerfen) | Entfällt komplett. Am Ende nur ein kurzer Abschlusssatz. |
@@ -126,6 +124,6 @@ Zustände = **fachliche** Zustände der Anwendung (Datenlage, Status im Ablauf, 
 | Claude Design ungefragt nehmen, nur weil das `Artifact`-Tool da ist | Beim ersten Design der Session fragen |
 | Beim zweiten Design in derselben Session erneut fragen | Wahl vom ersten Design übernehmen |
 | Am Ende Merge/PR anbieten | Kurzer Abschlusssatz, nichts weiter |
-| Zweiten Worktree anlegen, obwohl die Session schon in einem läuft | Feature-Branch im bestehenden Worktree |
-| Unter Paseo `using-git-worktrees` oder `EnterWorktree` | Paseo `create_workspace` |
-| Spec vor dem Worktree schreiben oder committen | Mit Ticket Worktree in Schritt 0, ohne Ticket nach "Size the Work" |
+| Ungefragt einen Worktree anlegen | Feature-Branch im Arbeitsverzeichnis der Session |
+| Gewünschten Worktree unter Paseo per `using-git-worktrees` oder `EnterWorktree` | Paseo `create_workspace` |
+| Spec vor dem Feature-Branch schreiben oder committen | Mit Ticket Branch in Schritt 0, ohne Ticket nach "Size the Work" |
