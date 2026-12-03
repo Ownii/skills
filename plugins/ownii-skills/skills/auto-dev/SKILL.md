@@ -31,6 +31,7 @@ Die einzige Phase mit dem Nutzer. Ziel: Danach ist keine Interaktion mehr nötig
    - Aufgabenliste
    - Zielbranch und was nach dem Merge passiert: nur Merge, Push oder Deploy (mit Befehl)
    - Umsetzungsart: Standard für den Lauf, Ausnahmen pro Aufgabe. Zur Wahl: `superpilot`, `vibe-feature`, `superpowers` oder ein freier Prompt für Kleinigkeiten. Empfiehl nach Aufgabengröße.
+   - Modell der Sub-Agents. Standard: dein eigenes. Nur fragen, wenn der Nutzer das Thema anspricht.
    - Ende. Standard: bis der Nutzer stoppt, die Liste abgearbeitet und das Ziel erreicht ist oder das Weekly-Kontingent leer ist.
    - Sonderanweisungen: Sperrzeiten, Kontingent-Reserve, Arbeitsort
 2. **Vorab-Check.** Geh Aufgaben und Repo durch und finde alles, was später einen Menschen bräuchte: Logins, Secrets, Geräte, Emulatoren, Testdaten, Dienste, Berechtigungen. Löse jeden Punkt jetzt mit dem Nutzer oder trag ihn als bekannte Lücke ein. Immer prüfen:
@@ -79,7 +80,7 @@ Arbeitsort „alles im Haupt-Worktree“: keine Arbeitsplätze, eine Aufgabe nac
 
 Der Sub-Agent weiß nichts von auto-dev. Schreib ihm, was der Nutzer schreiben würde, und sonst nichts.
 
-- **Startprompt:** der Flow-Aufruf plus die Aufgabe, formuliert wie vom Nutzer, mit dem Kontext, den ein Nutzer mitgeben würde.
+- **Startprompt:** der Flow-Aufruf plus die Aufgabe, formuliert wie vom Nutzer, mit dem Kontext, den ein Nutzer mitgeben würde. Bei einem freien Prompt gehört dazu: „… und committe das auf diesem Branch.“
 - **Antworten:** kurz und entschieden, aus Ziel, Aufgabe, Lauf-Datei und Code. Enthalten ist nur die Antwort. Nicht enthalten: dass der Nutzer abwesend ist, dass du ein Orchestrator bist, oder die Anweisung, künftig nicht mehr zu fragen. Der Flow des Sub-Agents bleibt, wie er ist.
 - **Freigaben** (Spec, Design, Plan): Lies das Dokument selbst und prüf es gegen Aufgabe und Ziel. Dann gib frei oder nenn die konkrete Korrektur. Code-Tour: nein.
 - **Grundsatzentscheidungen** (neue Library, Datenmodell, Schnittstelle): selbst entscheiden, mit Begründung in den Bericht.
@@ -115,6 +116,7 @@ Auslöser: Der Nutzer bittet um Stopp, Liste fertig und Ziel erreicht, Weekly ab
 - Ziel:
 - Zielbranch und Danach:
 - Umsetzungsart:
+- Modell:
 - Ende:
 - Sonderanweisungen:
 - Umgebung:
@@ -165,7 +167,7 @@ Ergebnis je Aufgabe: gemerged, gepusht, deployed, offen, übersprungen.
 | Schritt | Paseo | Reines Claude Code |
 |---|---|---|
 | Arbeitsplatz anlegen | `create_workspace`, `isolation: worktree`, `mode: branch-off`, `baseBranch` = Zielbranch | `git worktree add <repo>.worktrees/<slug> -b <branch> <zielbranch>` |
-| Sub-Agent starten | `create_agent` im Workspace, `notifyOnFinish` | im Worktree `claude -p "<prompt>" --permission-mode <modus> --output-format json` als Hintergrundprozess (`Bash`, `run_in_background`, `timeout: 7200000`); `session_id` in die Lauf-Datei |
+| Sub-Agent starten | `create_agent` im Workspace, `provider` = Modell aus dem Auftrag, `notifyOnFinish` | im Worktree `claude -p "<prompt>" --model <modell> --permission-mode <modus> --output-format json` als Hintergrundprozess (`Bash`, `run_in_background`, `timeout: 7200000`); `session_id` in die Lauf-Datei |
 | Meldung bei fertig oder wartend | kommt von selbst, mit der letzten Nachricht des Agents | der Hintergrundprozess endet; `result` ist die letzte Nachricht, `is_error` zeigt einen Abbruch |
 | Antworten, anstoßen | `send_agent_prompt` | `claude -p "<antwort>" --resume <session_id>`, sonst wie beim Start |
 | Anhalten | `cancel_agent` | Hintergrundprozess beenden (`TaskStop`); später mit `--resume` fortsetzen |
@@ -173,7 +175,7 @@ Ergebnis je Aufgabe: gemerged, gepusht, deployed, offen, übersprungen.
 | Einmaliger Wecker | `create_heartbeat` mit `maxRuns: 1`; nach dem Feuern `delete_heartbeat` | `CronCreate`, `recurring: false` |
 | Kontrollgang | `create_heartbeat` | `CronCreate` |
 | Wecker löschen | `delete_heartbeat` | `CronDelete` |
-| Aufräumen | `archive_workspace` | `git worktree remove`, gemergten Branch löschen |
+| Aufräumen | `archive_workspace`, gemergten Branch löschen (`git branch -d`) | `git worktree remove`, gemergten Branch löschen (`git branch -d`) |
 
 Ein Zug eines Sub-Agents in reinem Claude Code endet spätestens nach zwei Stunden; danach mit „mach weiter“ fortsetzen.
 
