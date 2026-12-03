@@ -39,6 +39,7 @@ Danach `version` in `plugins/ownii-skills/.claude-plugin/plugin.json` hochzähle
 - `vibe-feature` – Vibe Coding auf Basis von `superpilot`: gleicher Ablauf (Feature-Branch ohne eigenen Worktree, Design, Statusdatei für Flight Deck, Testschleife), aber nur fachliche Fragen, kein technischer Überblick, keine Code-Tour. Benötigt das Plugin [superpowers](https://github.com/obra/superpowers).
 - `superpilot` – Feature-Entwicklung mit superpowers, aber mit weniger Rückfragen und mehr technischer Steuerung als `vibe-feature`. Details unten.
 - `check-ticket-done` – Prüft, ob ein Ticket fertig ist: Akzeptanzkriterien gegen den Code, Build/Tests, Testabdeckung nur in Projekten mit gepflegter Testsuite. Benötigt das Plugin [superpowers](https://github.com/obra/superpowers).
+- `auto-dev` – Arbeitet eine Aufgabenliste unbeaufsichtigt ab: Nach einer gemeinsamen Vorbereitung ersetzt ein Orchestrator dich vollständig, startet pro Aufgabe einen Sub-Agent im eigenen Worktree, beantwortet dessen Rückfragen und Freigaben, mergt und schreibt einen Bericht. Läuft über Session-Limits hinweg, unter Paseo und in reinem Claude Code. Der Checkout gehört für die Dauer des Laufs dem Orchestrator; wer nebenher im selben Repo arbeitet, nimmt einen eigenen Worktree. Die gewählten Flows (`superpilot`, `vibe-feature`, superpowers) brauchen ihre eigenen Plugins.
 
 ## superpilot
 
