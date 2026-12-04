@@ -35,10 +35,10 @@ Die einzige Phase mit dem Nutzer. Ziel: Danach ist keine Interaktion mehr nötig
    - Zielbranch und was nach dem Merge passiert: nur Merge, Push oder Deploy (mit Befehl)
    - Umsetzungsart: Standard für den Lauf, Ausnahmen pro Aufgabe. Zur Wahl: `superpilot`, `vibe-feature`, `superpowers` oder ein freier Prompt für Kleinigkeiten. Empfiehl nach Aufgabengröße.
    - Modell der Sub-Agents. Standard: dein eigenes. Nur fragen, wenn der Nutzer das Thema anspricht.
-   - Ende. Standard: bis der Nutzer stoppt, die Liste abgearbeitet und das Ziel erreicht ist oder das Weekly-Kontingent leer ist.
+   - Ende. Standard: bis der Nutzer stoppt, die Liste abgearbeitet und das Ziel erreicht ist, das Weekly-Kontingent leer ist oder der nächste Weekly-Reset erreicht ist. Über den Weekly-Reset hinaus läuft der Lauf nur, wenn der Nutzer das ausdrücklich sagt.
    - Sonderanweisungen: Sperrzeiten, Kontingent-Reserve, Arbeitsort
 2. **Vorab-Check.** Geh Aufgaben und Repo durch und finde alles, was später einen Menschen bräuchte: Logins, Secrets, Geräte, Emulatoren, Testdaten, Dienste, Berechtigungen. Löse jeden Punkt jetzt mit dem Nutzer oder trag ihn als bekannte Lücke ein. Immer prüfen:
-   - Kontingent und Anmeldung: `claude -p "/usage" 2>&1`. Die Ausgabe nennt Session- und Weekly-Verbrauch mit Reset-Zeiten und warnt, wenn die Anmeldung bald endet. Fällt das Ende in den Lauf, meldet sich der Nutzer vorher neu an, oder der Lauf endet dort.
+   - Kontingent und Anmeldung: `claude -p "/usage" 2>&1`. Die Ausgabe nennt Session- und Weekly-Verbrauch mit Reset-Zeiten und warnt, wenn die Anmeldung bald endet. Den Zeitpunkt des Weekly-Resets im Auftrag unter Ende eintragen. Fällt das Ende der Anmeldung in den Lauf, meldet sich der Nutzer vorher neu an, oder der Lauf endet dort.
    - Ruhezustand: Der Lauf verträgt ihn, steht in der Zeit aber still. Sag das dem Nutzer.
    - Berechtigungsmodus bestätigen. Sub-Agents starten im selben.
    - Checkout: Er steht auf dem Zielbranch, ist sauber und gehört für die Dauer des Laufs dir. Sag dem Nutzer: Wer währenddessen im selben Repo arbeiten will, nimmt einen eigenen Worktree.
@@ -55,12 +55,13 @@ Dich weckt die Meldung eines Sub-Agents oder ein Wecker. Jeder Durchgang läuft 
    - **Sperrzeit:** laufende Sub-Agents anhalten. Nichts starten, nichts anstoßen, nicht antworten, nicht mergen. Danach nur noch Schritt 3 (der Wecker zum Ende der Sperrzeit muss existieren) und die Lauf-Datei aktualisieren, dann den Durchgang beenden.
    - **Reserve-Regel:** vorausrechnen. Reicht das freie Kontingent bei aktuellem Verbrauch nicht bis zum Stichzeitpunkt für die geforderte Reserve, jetzt anhalten und nicht erst am Stichzeitpunkt. Unter Stand „Angehalten bis“ eintragen (Ende der Sperrzeit oder nächster Session-Reset). Bis dahin startest und stößt du nichts an.
    - **Weekly ab 95 % verbraucht:** Abschluss.
+   - **Weekly-Reset erreicht** (Zeitpunkt aus dem Auftrag oder der vorigen Messung; auch erkennbar daran, dass der Weekly-Verbrauch zurückgesprungen ist): Abschluss, außer der Auftrag sagt ausdrücklich, dass der Lauf darüber hinausgeht. Das frische Kontingent gehört dem Nutzer.
    - **Kontingent nicht lesbar:** Gilt eine Reserve-Regel, laufende Sub-Agents anhalten und nichts starten, bis es wieder lesbar ist. Sonst normal weiter.
    - **Vereinbartes Ende erreicht:** Abschluss.
 3. **Wecker sicherstellen.** Jeder Wecker trägt denselben Prompt:
    `auto-dev: Skill ownii-skills:auto-dev laden, <absoluter Pfad>/run.md lesen und den Lauf fortsetzen.`
    - einmalig: nächster Session-Reset plus 5 Minuten. Hat er gefeuert, sofort den nächsten stellen.
-   - einmalig: Beginn und Ende jeder Sperrzeit (bei täglichen Sperrzeiten jeden Tag neu), vereinbartes Laufende
+   - einmalig: Beginn und Ende jeder Sperrzeit (bei täglichen Sperrzeiten jeden Tag neu), Weekly-Reset, vereinbartes Laufende
    - Kontrollgang über den ganzen Lauf: Cron `17 * * * *`
    - Läuft kein `caffeinate` (`pgrep -x caffeinate`), `caffeinate -i -t 7200` als Hintergrundprozess starten.
 4. **Sub-Agents abgleichen.** Für jede Aufgabe mit Status `läuft`: Arbeitet der Agent, wartet er (Leerlauf, aber Aufgabe nicht fertig: letzte Nachricht lesen), ist er fertig, wurde er gestoppt (Limit, Netzfehler, Ruhezustand), meldet er einen Fehler?
@@ -109,7 +110,7 @@ Braucht etwas doch einen Menschen (der Auto-Modus lehnt ab, ein Test geht nur vo
 
 ## Abschluss
 
-Auslöser: Der Nutzer bittet um Stopp, Liste fertig und Ziel erreicht, Weekly ab 95 %, vereinbartes Ende.
+Auslöser: Der Nutzer bittet um Stopp, Liste fertig und Ziel erreicht, Weekly ab 95 %, Weekly-Reset erreicht, vereinbartes Ende.
 
 1. Laufende Sub-Agents anhalten. Unfertiges wird nicht gemerged; Branch und Stand kommen in den Bericht.
 2. Alle Wecker löschen.
@@ -140,7 +141,7 @@ Auslöser: Der Nutzer bittet um Stopp, Liste fertig und Ziel erreicht, Weekly ab
 
 ## Stand
 - Orchestrator: <PASEO_AGENT_ID bzw. Name dieser Session>
-- Letzte Messung: <Zeit, Session %, Weekly %, nächster Session-Reset>
+- Letzte Messung: <Zeit, Session %, Weekly %, nächster Session-Reset, Weekly-Reset>
 - Angehalten bis: –
 - Wecker: <ID, Zweck, Zeit>
 

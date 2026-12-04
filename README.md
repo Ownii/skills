@@ -74,7 +74,7 @@ Auf develop mergen, nicht pushen. Zwischen 8 und 16 Uhr nichts machen.
 
 1. **Vorbereitung, die einzige Phase mit dir.** Claude klärt, was der Aufruf offenlässt: Ziel, Aufgaben, Zielbranch und was nach dem Merge passiert (nur Merge, Push oder Deploy), Umsetzungsart pro Aufgabe (`superpilot`, `vibe-feature`, superpowers oder ein freier Prompt für Kleinigkeiten), Ende und Sonderanweisungen. Danach sucht es alles, was später einen Menschen bräuchte (Logins, Secrets, Emulatoren, Testdaten, ablaufende Anmeldung), und löst das jetzt mit dir oder notiert es als bekannte Lücke. Erst nach deinem „Los“ startet der erste Sub-Agent.
 2. **Lauf.** Jede Aufgabe bekommt einen eigenen Worktree und einen eigenen Sub-Agent, der von auto-dev nichts weiß und den Orchestrator für dich hält. Was sich nicht berührt, läuft parallel, höchstens 2–3 gleichzeitig. Ist eine Aufgabe fertig, lässt der Orchestrator die Tests selbst laufen, mergt in den Zielbranch, testet dort erneut und pusht oder deployt, falls vereinbart. Neue offene Punkte, die zum Ziel fehlen, kommen als Aufgabe auf die Liste; Politur wird nur notiert.
-3. **Ende.** Der Lauf endet, wenn du „Stopp“ sagst, die Liste abgearbeitet und das Ziel erreicht ist, das Weekly-Kontingent zu 95 % verbraucht ist oder ein vereinbartes Ende erreicht ist. Unfertiges wird nicht gemergt, der Branch bleibt stehen.
+3. **Ende.** Der Lauf endet, wenn du „Stopp“ sagst, die Liste abgearbeitet und das Ziel erreicht ist, das Weekly-Kontingent zu 95 % verbraucht ist, der nächste Weekly-Reset erreicht ist oder ein vereinbartes Ende erreicht ist. Über den Weekly-Reset hinaus läuft er nur, wenn du das beim Aufruf ausdrücklich sagst; das frische Kontingent gehört sonst dir. Unfertiges wird nicht gemergt, der Branch bleibt stehen.
 
 ### Kontingent, Sperrzeiten, Unterbrechungen
 
@@ -105,4 +105,4 @@ Einen unterbrochenen Lauf setzt `/auto-dev` fort; in einer neuen Session fragt e
 - Der Checkout steht auf dem Zielbranch, ist sauber und gehört für die Dauer des Laufs dem Orchestrator. Wer nebenher im selben Repo arbeitet, nimmt einen eigenen Worktree.
 - Läuft unter Paseo (Workspaces, Agents, Heartbeats) und in reinem Claude Code (git-Worktrees, `claude -p` im Hintergrund, Cron-Wecker). Die Session des Orchestrators muss offen bleiben.
 - Die gewählten Flows brauchen ihre Plugins: [superpowers](https://github.com/obra/superpowers) für `superpilot`, `vibe-feature` und superpowers.
-- Stand 0.9.0: Erprobt ist ein Lauf unter Paseo mit freien Prompts. Ein Lauf mit `superpilot` als Sub-Agent und ein Lauf in reinem Claude Code stehen noch aus, ebenso das Verhalten direkt am Limit. Den ersten Lauf dieser Art am besten beaufsichtigen.
+- Stand 0.9.1: Erprobt ist ein Lauf unter Paseo mit freien Prompts. Ein Lauf mit `superpilot` als Sub-Agent und ein Lauf in reinem Claude Code stehen noch aus, ebenso das Verhalten direkt am Limit. Den ersten Lauf dieser Art am besten beaufsichtigen.
